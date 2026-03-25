@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1024, initial-scale=1.0">
+<title>Log Report - CNC Production Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===================== RESET & BASE ===================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0F1419;
+  --surface: #1A2332;
+  --surface-hover: #1F2B3D;
+  --border: #2D3F50;
+  --border-light: #3A506A;
+  --text-primary: #E8EAED;
+  --text-secondary: #8B9DAF;
+  --text-muted: #5A6E82;
+  --accent: #3B82F6;
+  --accent-hover: #2563EB;
+  --accent-glow: rgba(59, 130, 246, 0.15);
+  --success: #10B981;
+  --success-hover: #059669;
+  --success-bg: rgba(16, 185, 129, 0.1);
+  --success-border: rgba(16, 185, 129, 0.3);
+  --warning: #F59E0B;
+  --warning-bg: rgba(245, 158, 11, 0.1);
+  --warning-border: rgba(245, 158, 11, 0.3);
+  --danger: #EF4444;
+  --danger-hover: #DC2626;
+  --danger-bg: rgba(239, 68, 68, 0.1);
+  --danger-border: rgba(239, 68, 68, 0.3);
+  --idle: #6B7280;
+  --orange: #F97316;
+  --orange-bg: rgba(249, 115, 22, 0.1);
+  --orange-border: rgba(249, 115, 22, 0.3);
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* ===================== SCROLLBAR ===================== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+/* ===================== TOP BAR ===================== */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 20px;
+  background: linear-gradient(180deg, #141B24 0%, #111820 100%);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.top-bar-left { display: flex; align-items: center; gap: 12px; min-width: 200px; }
+.top-bar-center { display: flex; align-items: center; gap: 12px; }
+.top-bar-right { display: flex; align-items: center; gap: 12px; min-width: 200px; justify-content: flex-end; }
+
+.btn-back {
+  display: flex; align-items: center; gap: 6px;
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-secondary); font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px; font-weight: 500; padding: 8px 16px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  min-height: 40px;
+}
+.btn-back:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+.btn-back svg { width: 16px; height: 16px; }
+
+.page-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px; font-weight: 700; letter-spacing: 2px;
+  color: var(--text-primary);
+}
+
+.session-timer-box {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 6px 14px; border-radius: 8px;
+}
+.session-timer-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--success);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.session-timer-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px; font-weight: 600; color: var(--text-primary);
+  min-width: 70px; text-align: center;
+}
+
+.btn-draft {
+  display: flex; align-items: center; gap: 6px;
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-secondary); font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px; font-weight: 500; padding: 8px 14px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  min-height: 40px;
+}
+.btn-draft:hover { border-color: var(--accent); color: var(--accent); }
+
+.draft-status {
+  font-size: 11px; color: var(--text-muted);
+  font-style: italic; transition: opacity 0.3s ease;
+}
+.draft-status.visible { color: var(--success); }
+
+.lang-toggle {
+  display: flex; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+}
+.lang-btn {
+  padding: 6px 12px; font-size: 12px; font-weight: 600;
+  font-family: 'JetBrains Mono', monospace; cursor: pointer;
+  background: transparent; border: none; color: var(--text-muted);
+  transition: all 0.15s ease; min-height: 32px;
+}
+.lang-btn.active { background: var(--accent); color: #fff; }
+
+/* ===================== MAIN CONTENT ===================== */
+.main-content {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 20px 140px 20px;
+}
+
+/* ===================== SECTIONS ===================== */
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: border-color 0.2s ease;
+}
+.section:hover { border-color: var(--border-light); }
+
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.section-number {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 700; margin-right: 12px;
+  flex-shrink: 0;
+}
+.section-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px; font-weight: 600; letter-spacing: 0.5px;
+  color: var(--text-primary);
+  display: flex; align-items: center;
+}
+
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 0 -24px;
+  margin-bottom: 20px;
+}
+
+/* ===================== PART INFO ===================== */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.info-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.info-field {}
+.info-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text-muted);
+  margin-bottom: 6px;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.info-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px; font-weight: 600; color: var(--text-primary);
+  background: rgba(59, 130, 246, 0.06);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.btn-view-drawing {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; border: 1px solid var(--accent);
+  color: var(--accent); font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 600; padding: 10px 20px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  letter-spacing: 0.5px; min-height: 48px;
+}
+.btn-view-drawing:hover { background: var(--accent-glow); }
+.btn-view-drawing svg { width: 18px; height: 18px; }
+
+/* ===================== TIMER WIDGETS ===================== */
+.timer-mode-toggle {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px;
+}
+.toggle-switch {
+  position: relative; width: 52px; height: 28px;
+  background: var(--border); border-radius: 14px;
+  cursor: pointer; transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+.toggle-switch.active { background: var(--accent); }
+.toggle-knob {
+  position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; transition: transform 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+.toggle-switch.active .toggle-knob { transform: translateX(24px); }
+.toggle-label {
+  font-size: 13px; color: var(--text-secondary); font-weight: 500;
+}
+
+.timer-display-area {
+  display: flex; align-items: center; justify-content: center;
+  gap: 20px; padding: 20px 0;
+}
+
+.timer-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 48px; font-weight: 700;
+  color: var(--text-primary);
+  min-width: 160px; text-align: center;
+  letter-spacing: 2px;
+  text-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+}
+.timer-value.running { color: var(--success); text-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+.timer-value.paused { color: var(--warning); animation: blink 1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0.4; } }
+
+.timer-buttons {
+  display: flex; gap: 12px; justify-content: center;
+  margin-top: 16px;
+}
+
+.btn-timer {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px; font-weight: 700; letter-spacing: 1px;
+  border: none; border-radius: 10px; cursor: pointer;
+  padding: 0 32px; height: 64px; min-width: 140px;
+  transition: all 0.15s ease;
+  text-transform: uppercase;
+}
+.btn-timer:active { transform: scale(0.97); }
+
+.btn-start {
+  background: var(--success); color: #fff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+.btn-start:hover { background: var(--success-hover); }
+.btn-start:disabled { background: var(--idle); box-shadow: none; cursor: not-allowed; opacity: 0.5; }
+
+.btn-stop {
+  background: var(--danger); color: #fff;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+.btn-stop:hover { background: var(--danger-hover); }
+.btn-stop:disabled { background: var(--idle); box-shadow: none; cursor: not-allowed; opacity: 0.5; }
+
+.btn-pause {
+  background: var(--warning); color: #1a1a1a;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+.btn-pause:hover { background: #d97706; }
+.btn-pause:disabled { background: var(--idle); color: #999; box-shadow: none; cursor: not-allowed; opacity: 0.5; }
+
+.btn-reset-timer {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-secondary); font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; font-weight: 600; padding: 8px 16px;
+  border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+  min-height: 36px; margin-top: 12px;
+}
+.btn-reset-timer:hover { border-color: var(--danger); color: var(--danger); }
+
+.manual-entry {
+  display: flex; align-items: center; gap: 12px;
+  justify-content: center; padding: 20px 0;
+}
+.manual-input {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px; font-weight: 600; text-align: center;
+  width: 120px; padding: 14px;
+  background: var(--bg); border: 2px solid var(--border);
+  border-radius: 10px; color: var(--text-primary);
+  transition: border-color 0.2s ease;
+}
+.manual-input:focus { outline: none; border-color: var(--accent); }
+.manual-unit {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px; color: var(--text-secondary); font-weight: 500;
+}
+
+.planned-time-ref {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px; background: rgba(59, 130, 246, 0.06);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+  border-radius: 8px; margin-bottom: 16px;
+}
+.planned-time-ref span:first-child {
+  font-size: 12px; color: var(--text-secondary); font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.planned-time-ref span:last-child {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px; font-weight: 600; color: var(--accent);
+}
+
+.deviation-warning {
+  display: none; align-items: center; gap: 10px;
+  padding: 12px 16px; margin-top: 16px;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  border-radius: 8px;
+  font-size: 13px; font-weight: 600; color: var(--warning);
+}
+.deviation-warning.visible { display: flex; }
+.deviation-warning svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+/* ===================== QUALITY CONTROL ===================== */
+.qc-toggles {
+  display: flex; gap: 16px; margin-bottom: 20px;
+}
+.qc-btn {
+  flex: 1; height: 72px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px; font-weight: 700; letter-spacing: 1px;
+  border: 2px solid var(--border); border-radius: 12px;
+  cursor: pointer; transition: all 0.2s ease;
+  background: transparent;
+}
+.qc-btn:active { transform: scale(0.97); }
+
+.qc-btn.pass { color: var(--success); }
+.qc-btn.pass:hover { border-color: var(--success); background: var(--success-bg); }
+.qc-btn.pass.selected {
+  border-color: var(--success); background: var(--success);
+  color: #fff; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+}
+
+.qc-btn.fail { color: var(--danger); }
+.qc-btn.fail:hover { border-color: var(--danger); background: var(--danger-bg); }
+.qc-btn.fail.selected {
+  border-color: var(--danger); background: var(--danger);
+  color: #fff; box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
+}
+
+.qc-btn svg { width: 24px; height: 24px; }
+
+.fail-reason-container {
+  display: none; margin-bottom: 16px;
+  animation: slideDown 0.2s ease;
+}
+.fail-reason-container.visible { display: block; }
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.form-label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--text-secondary); margin-bottom: 8px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.form-select {
+  width: 100%; padding: 12px 16px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text-primary);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px; cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238B9DAF' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  min-height: 48px;
+}
+.form-select:focus { outline: none; border-color: var(--accent); }
+
+.controlled-by {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--text-secondary);
+  margin-top: 12px;
+}
+.controlled-by span { font-weight: 600; color: var(--text-primary); }
+
+/* ===================== WASTE STEPPER ===================== */
+.stepper-widget {
+  display: flex; align-items: center; justify-content: center;
+  gap: 24px; padding: 16px 0;
+}
+.stepper-btn {
+  width: 72px; height: 72px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  border: 2px solid var(--border); border-radius: 14px;
+  background: var(--bg); color: var(--text-primary);
+  cursor: pointer; transition: all 0.15s ease;
+  user-select: none; -webkit-user-select: none;
+}
+.stepper-btn:hover { border-color: var(--accent); background: var(--accent-glow); }
+.stepper-btn:active { transform: scale(0.93); }
+.stepper-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.stepper-btn:disabled:hover { border-color: var(--border); background: var(--bg); }
+
+.stepper-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 48px; font-weight: 700;
+  color: var(--text-primary);
+  min-width: 80px; text-align: center;
+}
+.stepper-value.has-waste { color: var(--danger); }
+.stepper-label {
+  font-size: 13px; font-weight: 500;
+  color: var(--text-secondary);
+  text-align: center; margin-top: 4px;
+}
+
+.waste-reason-container {
+  display: none; margin-top: 16px;
+  animation: slideDown 0.2s ease;
+}
+.waste-reason-container.visible { display: block; }
+
+.form-textarea, .form-input-text {
+  width: 100%; padding: 12px 16px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text-primary);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px; resize: vertical;
+  transition: border-color 0.2s ease;
+  min-height: 48px;
+}
+.form-textarea:focus, .form-input-text:focus {
+  outline: none; border-color: var(--accent);
+}
+
+/* ===================== TOOL WEAR ===================== */
+.tool-wear-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px; margin-bottom: 16px;
+}
+.tool-wear-btn {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 6px; padding: 16px 8px;
+  min-height: 72px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: 0.5px; text-transform: uppercase;
+}
+.tool-wear-btn:active { transform: scale(0.97); }
+
+.tool-wear-btn.good { color: var(--success); }
+.tool-wear-btn.good:hover { border-color: var(--success); background: var(--success-bg); }
+.tool-wear-btn.good.selected { border-color: var(--success); background: var(--success); color: #fff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
+
+.tool-wear-btn.worn { color: var(--warning); }
+.tool-wear-btn.worn:hover { border-color: var(--warning); background: var(--warning-bg); }
+.tool-wear-btn.worn.selected { border-color: var(--warning); background: var(--warning); color: #1a1a1a; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25); }
+
+.tool-wear-btn.replace-soon { color: var(--orange); }
+.tool-wear-btn.replace-soon:hover { border-color: var(--orange); background: var(--orange-bg); }
+.tool-wear-btn.replace-soon.selected { border-color: var(--orange); background: var(--orange); color: #fff; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25); }
+
+.tool-wear-btn.replace-now { color: var(--danger); }
+.tool-wear-btn.replace-now:hover { border-color: var(--danger); background: var(--danger-bg); }
+.tool-wear-btn.replace-now.selected { border-color: var(--danger); background: var(--danger); color: #fff; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
+
+.tool-wear-btn .tw-icon { font-size: 24px; line-height: 1; }
+
+/* ===================== NOTES ===================== */
+.notes-textarea {
+  width: 100%; padding: 14px 16px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text-primary);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px; resize: vertical;
+  min-height: 100px;
+  transition: border-color 0.2s ease;
+  line-height: 1.6;
+}
+.notes-textarea:focus { outline: none; border-color: var(--accent); }
+.notes-textarea::placeholder { color: var(--text-muted); }
+
+/* ===================== BOTTOM BAR ===================== */
+.bottom-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 16px 20px;
+  background: linear-gradient(180deg, rgba(15, 20, 25, 0.9) 0%, #0F1419 30%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.btn-submit {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; max-width: 960px; margin: 0 auto;
+  height: 64px; border: none; border-radius: 12px;
+  background: var(--accent);
+  color: #fff; font-family: 'JetBrains Mono', monospace;
+  font-size: 17px; font-weight: 700; letter-spacing: 2px;
+  cursor: pointer; transition: all 0.15s ease;
+  text-transform: uppercase;
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+}
+.btn-submit:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: 0 6px 24px rgba(59, 130, 246, 0.4);
+  transform: translateY(-1px);
+}
+.btn-submit:active:not(:disabled) { transform: translateY(0) scale(0.99); }
+.btn-submit:disabled {
+  background: var(--idle); color: #999;
+  box-shadow: none; cursor: not-allowed;
+}
+.btn-submit svg { width: 22px; height: 22px; }
+
+/* ===================== VALIDATION ===================== */
+.section.needs-attention {
+  border-color: var(--danger) !important;
+  box-shadow: 0 0 0 1px var(--danger), 0 0 16px rgba(239, 68, 68, 0.1);
+}
+.section.needs-attention .section-number {
+  background: var(--danger);
+  animation: shake 0.4s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.validation-msg {
+  display: none; align-items: center; gap: 8px;
+  padding: 10px 14px; margin-top: 12px;
+  background: var(--danger-bg); border: 1px solid var(--danger-border);
+  border-radius: 8px; font-size: 13px; color: var(--danger); font-weight: 500;
+}
+.validation-msg.visible { display: flex; }
+
+/* ===================== MODAL ===================== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 1000;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease;
+}
+.modal-overlay.visible { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: 90%; max-width: 800px; max-height: 85vh;
+  overflow-y: auto;
+  animation: modalSlideUp 0.25s ease;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+@keyframes modalSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px; font-weight: 700; color: var(--text-primary);
+}
+.modal-close {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text-secondary);
+  cursor: pointer; transition: all 0.15s ease;
+  font-size: 20px;
+}
+.modal-close:hover { border-color: var(--danger); color: var(--danger); }
+.modal-body { padding: 24px; }
+.modal-footer {
+  display: flex; gap: 12px; justify-content: flex-end;
+  padding: 20px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.btn-modal-cancel {
+  padding: 12px 24px; border: 1px solid var(--border);
+  background: transparent; color: var(--text-secondary);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px; font-weight: 600;
+  border-radius: 8px; cursor: pointer;
+  transition: all 0.15s ease; min-height: 48px;
+}
+.btn-modal-cancel:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+
+.btn-modal-confirm {
+  padding: 12px 32px; border: none;
+  background: var(--success); color: #fff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; font-weight: 700;
+  border-radius: 8px; cursor: pointer;
+  transition: all 0.15s ease; min-height: 48px;
+  letter-spacing: 0.5px;
+}
+.btn-modal-confirm:hover { background: var(--success-hover); }
+
+/* Review modal specifics */
+.review-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(45, 63, 80, 0.5);
+}
+.review-row:last-child { border-bottom: none; }
+.review-label {
+  font-size: 13px; color: var(--text-secondary);
+  font-weight: 500; min-width: 150px;
+}
+.review-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px; color: var(--text-primary);
+  font-weight: 600; text-align: right;
+}
+
+/* Drawing modal */
+.drawing-placeholder {
+  width: 100%; min-height: 400px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 24px;
+}
+
+/* ===================== SUCCESS OVERLAY ===================== */
+.success-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(15, 20, 25, 0.95);
+  z-index: 2000;
+  align-items: center; justify-content: center;
+  flex-direction: column; gap: 24px;
+}
+.success-overlay.visible { display: flex; }
+
+.success-checkmark {
+  width: 96px; height: 96px;
+  border-radius: 50%;
+  background: var(--success);
+  display: flex; align-items: center; justify-content: center;
+  animation: scaleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 0 40px rgba(16, 185, 129, 0.4);
+}
+@keyframes scaleIn {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.success-checkmark svg {
+  width: 48px; height: 48px; color: #fff;
+  animation: drawCheck 0.4s ease 0.2s both;
+}
+@keyframes drawCheck {
+  from { stroke-dashoffset: 50; opacity: 0; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+.success-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px; font-weight: 700; color: var(--text-primary);
+  letter-spacing: 1px;
+}
+.success-subtext {
+  font-size: 14px; color: var(--text-secondary);
+}
+
+/* ===================== UTILITY ===================== */
+.hidden { display: none !important; }
+.text-center { text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ===================== TOP BAR ===================== -->
+<div class="top-bar">
+  <div class="top-bar-left">
+    <button class="btn-back" onclick="history.back()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      <span data-i18n="back">Back</span>
+    </button>
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="langEN" onclick="setLanguage('en')">EN</button>
+      <button class="lang-btn" id="langSR" onclick="setLanguage('sr')">SR</button>
+    </div>
+  </div>
+  <div class="top-bar-center">
+    <span class="page-title" data-i18n="pageTitle">LOG REPORT</span>
+  </div>
+  <div class="top-bar-right">
+    <span class="draft-status" id="draftStatus"></span>
+    <button class="btn-draft" onclick="saveDraft()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <span data-i18n="saveDraft">Save Draft</span>
+    </button>
+    <div class="session-timer-box">
+      <div class="session-timer-dot"></div>
+      <span class="session-timer-value" id="sessionTimer">00:00:00</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MAIN CONTENT ===================== -->
+<div class="main-content">
+
+  <!-- ========== SECTION 1: PART INFO ========== -->
+  <div class="section" id="sectionPartInfo">
+    <div class="section-header">
+      <div class="section-title">
+        <span class="section-number">1</span>
+        <span data-i18n="partInfo">Part Information</span>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-field">
+        <div class="info-label" data-i18n="partNumber">Part #</div>
+        <div class="info-value">ALU-BRK-089</div>
+      </div>
+      <div class="info-field">
+        <div class="info-label" data-i18n="drawingNumber">Drawing #</div>
+        <div class="info-value">DWG-4521</div>
+      </div>
+      <div class="info-field">
+        <div class="info-label" data-i18n="date">Date</div>
+        <div class="info-value">2026-03-25</div>
+      </div>
+    </div>
+    <div class="info-grid-2">
+      <div class="info-field">
+        <div class="info-label" data-i18n="machine">Machine</div>
+        <div class="info-value">CNC-07</div>
+      </div>
+      <div class="info-field">
+        <div class="info-label" data-i18n="operator">Operator</div>
+        <div class="info-value">Marko P.</div>
+      </div>
+    </div>
+    <button class="btn-view-drawing" onclick="openDrawingModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span data-i18n="viewDrawing">VIEW DRAWING</span>
+    </button>
+  </div>
+
+  <!-- ========== SECTION 2: MACHINE PREPARATION ========== -->
+  <div class="section" id="sectionPrep">
+    <div class="section-header">
+      <div class="section-title">
+        <span class="section-number">2</span>
+        <span data-i18n="machinePrep">Machine Preparation</span>
+      </div>
+    </div>
+
+    <div class="timer-mode-toggle">
+      <span class="toggle-label" data-i18n="timerMode">Timer</span>
+      <div class="toggle-switch" id="prepModeToggle" onclick="toggleTimerMode('prep')">
+        <div class="toggle-knob"></div>
+      </div>
+      <span class="toggle-label" data-i18n="manualMode">Manual Entry</span>
+    </div>
+
+    <!-- Timer mode -->
+    <div id="prepTimerMode">
+      <div class="timer-display-area">
+        <span class="timer-value" id="prepTimerDisplay">00:00</span>
+      </div>
+      <div class="timer-buttons">
+        <button class="btn-timer btn-start" id="prepStartBtn" onclick="startTimer('prep')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          START
+        </button>
+        <button class="btn-timer btn-stop" id="prepStopBtn" onclick="stopTimer('prep')" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+          STOP
+        </button>
+      </div>
+      <div class="text-center">
+        <button class="btn-reset-timer" onclick="resetTimer('prep')" data-i18n="reset">Reset</button>
+      </div>
+    </div>
+
+    <!-- Manual mode -->
+    <div id="prepManualMode" class="hidden">
+      <div class="manual-entry">
+        <input type="number" class="manual-input" id="prepManualInput" min="0" max="999" placeholder="0" value="">
+        <span class="manual-unit" data-i18n="minutes">min</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SECTION 3: PRODUCTION ========== -->
+  <div class="section" id="sectionProduction">
+    <div class="section-header">
+      <div class="section-title">
+        <span class="section-number">3</span>
+        <span data-i18n="production">Production</span>
+      </div>
+    </div>
+
+    <div class="planned-time-ref">
+      <span data-i18n="plannedTime">Planned time:</span>
+      <span>45 min</span>
+    </div>
+
+    <div class="timer-mode-toggle">
+      <span class="toggle-label" data-i18n="timerMode">Timer</span>
+      <div class="toggle-switch" id="prodModeToggle" onclick="toggleTimerMode('prod')">
+        <div class="toggle-knob"></div>
+      </div>
+      <span class="toggle-label" data-i18n="manualMode">Manual Entry</span>
+    </div>
+
+    <!-- Timer mode -->
+    <div id="prodTimerMode">
+      <div class="timer-display-area">
+        <span class="timer-value" id="prodTimerDisplay">00:00</span>
+      </div>
+      <div class="timer-buttons">
+        <button class="btn-timer btn-start" id="prodStartBtn" onclick="startTimer('prod')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          START
+        </button>
+        <button class="btn-timer btn-pause" id="prodPauseBtn" onclick="pauseTimer('prod')" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="4" height="16"/><rect x="15" y="4" width="4" height="16"/></svg>
+          PAUSE
+        </button>
+        <button class="btn-timer btn-stop" id="prodStopBtn" onclick="stopTimer('prod')" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+          STOP
+        </button>
+      </div>
+      <div class="text-center">
+        <button class="btn-reset-timer" onclick="resetTimer('prod')" data-i18n="reset">Reset</button>
+      </div>
+    </div>
+
+    <!-- Manual mode -->
+    <div id="prodManualMode" class="hidden">
+      <div class="manual-entry">
+        <input type="number" class="manual-input" id="prodManualInput" min="0" max="999" placeholder="0" value="" oninput="checkDeviation('prod')">
+        <span class="manual-unit" data-i18n="minutes">min</span>
+      </div>
+    </div>
+
+    <div class="deviation-warning" id="prodDeviationWarning">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span data-i18n="deviationWarning">Significant deviation from planned time</span>
+    </div>
+  </div>
+
+  <!-- ========== SECTION 4: QUALITY CONTROL ========== -->
+  <div class="section" id="sectionQC">
+    <div class="section-header">
+      <div class="section-title">
+        <span class="section-number">4</span>
+        <span data-i18n="qualityControl">Quality Control</span>
+      </div>
+    </div>
+
+    <div class="qc-toggles">
+      <button class="qc-btn pass" id="qcPassBtn" onclick="setQC('pass')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        PASS
+      </button>
+      <button class="qc-btn fail" id="qcFailBtn" onclick="setQC('fail')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        FAIL
+      </button>
+    </div>
+
+    <div class="fail-reason-container" id="failReasonContainer">
+      <label class="form-label" data-i18n="failureReason">Failure Reason</label>
+      <select class="form-select" id="failReasonSelect">
+        <option value="" data-i18n="selectReason">-- Select reason --</option>
+        <option value="dimension" data-i18n="reasonDimension">Dimensional out of tolerance</option>
+        <option value="surface" data-i18n="reasonSurface">Surface finish defect</option>
+        <option value="material" data-i18n="reasonMaterial">Material defect</option>
+        <option value="toolmark" data-i18n="reasonToolmark">Tool marks / chatter</option>
+        <option value="crack" data-i18n="reasonCrack">Crack / fracture</option>
+        <option value="other" data-i18n="reasonOther">Other</option>
+      </select>
+    </div>
+
+    <div class="controlled-by">
+      <span data-i18n="controlledBy">Controlled by:</span>
+      <span>Marko P.</span>
+    </div>
+
+    <div class="validation-msg" id="qcValidation">
+      <span data-i18n="qcRequired">Please select PASS or FAIL</span>
+    </div>
+  </div>
+
+  <!-- ========== SECTION 5: WASTE ========== -->
+  <div class="section" id="sectionWaste">
+    <div class="section-header">
+      <div class="section-title">
+        <span class="section-number">5</span>
+        <span data-i18n="waste">Waste</span>
+      </div>
+    </div>
+
+    <div class="stepper-widget">
+      <button class="stepper-btn" id="wasteMinusBtn" onclick="adjustWaste(-1)" disabled>&#8722;</button>
+      <div>
+        <div class="stepper-value" id="wasteValue">0</div>
+        <div class="stepper-label" data-i18n="scrappedParts">Scrapped parts</div>
+      </div>
+      <button class="stepper-btn" id="wastePlusBtn" onclick="adjustWaste(1)">+</button>
+    </div>
+
+    <div class="waste-reason-container" id="wasteReasonContainer">
+      <label class="form-label" data-i18n="wasteReason">Reason for scrap</label>
+      <input type="text" class="form-input-text" id="wasteReasonInput" placeholder="" data-i18n-placeholder="wasteReasonPlaceholder">
+    </div>
+  </div>
+
+  <!-- ========== SECTION 6: TOOL WEAR ========== -->
+  <div class="section" id="sectionToolWear">
+    <div class="section-header">
+      <div class="section-title">
+        <span class="section-number">6</span>
+        <span data-i18n="toolWear">Tool Wear</span>
+      </div>
+    </div>
+
+    <div class="tool-wear-options">
+      <button class="tool-wear-btn good" onclick="setToolWear('good')">
+        <span class="tw-icon">&#9679;</span>
+        <span data-i18n="twGood">Good</span>
+      </button>
+      <button class="tool-wear-btn worn" onclick="setToolWear('worn')">
+        <span class="tw-icon">&#9673;</span>
+        <span data-i18n="twWorn">Worn</span>
+      </button>
+      <button class="tool-wear-btn replace-soon" onclick="setToolWear('replace-soon')">
+        <span class="tw-icon">&#9888;</span>
+        <span data-i18n="twReplaceSoon">Replace Soon</span>
+      </button>
+      <button class="tool-wear-btn replace-now" onclick="setToolWear('replace-now')">
+        <span class="tw-icon">&#9940;</span>
+        <span data-i18n="twReplaceNow">Replace Now</span>
+      </button>
+    </div>
+
+    <label class="form-label" data-i18n="toolWearNotes">Notes (optional)</label>
+    <input type="text" class="form-input-text" id="toolWearNotes" placeholder="" data-i18n-placeholder="toolWearNotesPlaceholder">
+
+    <div class="validation-msg" id="toolWearValidation">
+      <span data-i18n="toolWearRequired">Please select tool condition</span>
+    </div>
+  </div>
+
+  <!-- ========== SECTION 7: NOTES ========== -->
+  <div class="section" id="sectionNotes">
+    <div class="section-header">
+      <div class="section-title">
+        <span class="section-number">7</span>
+        <span data-i18n="notes">Notes</span>
+      </div>
+    </div>
+    <textarea class="notes-textarea" id="notesTextarea" rows="4" placeholder="" data-i18n-placeholder="notesPlaceholder"></textarea>
+  </div>
+
+</div>
+
+<!-- ===================== BOTTOM BAR ===================== -->
+<div class="bottom-bar">
+  <button class="btn-submit" id="submitBtn" onclick="submitReport()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    <span data-i18n="submitReport">SUBMIT REPORT</span>
+  </button>
+</div>
+
+<!-- ===================== DRAWING MODAL ===================== -->
+<div class="modal-overlay" id="drawingModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" data-i18n="technicalDrawing">Technical Drawing - DWG-4521</span>
+      <button class="modal-close" onclick="closeDrawingModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="drawing-placeholder">
+        <svg width="100%" height="380" viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+          <!-- Frame -->
+          <rect x="10" y="10" width="680" height="360" fill="none" stroke="#2D3F50" stroke-width="2"/>
+          <rect x="20" y="20" width="660" height="340" fill="none" stroke="#2D3F50" stroke-width="1"/>
+          <!-- Title block -->
+          <rect x="460" y="310" width="220" height="50" fill="none" stroke="#2D3F50" stroke-width="1"/>
+          <line x1="460" y1="330" x2="680" y2="330" stroke="#2D3F50" stroke-width="1"/>
+          <line x1="570" y1="310" x2="570" y2="360" stroke="#2D3F50" stroke-width="1"/>
+          <text x="470" y="325" fill="#8B9DAF" font-family="JetBrains Mono" font-size="9">PART NO.</text>
+          <text x="470" y="348" fill="#E8EAED" font-family="JetBrains Mono" font-size="11">ALU-BRK-089</text>
+          <text x="580" y="325" fill="#8B9DAF" font-family="JetBrains Mono" font-size="9">DWG NO.</text>
+          <text x="580" y="348" fill="#E8EAED" font-family="JetBrains Mono" font-size="11">DWG-4521</text>
+          <!-- Main part outline - bracket shape -->
+          <path d="M 100 100 L 400 100 L 400 140 L 320 140 L 320 240 L 400 240 L 400 280 L 100 280 L 100 240 L 180 240 L 180 140 L 100 140 Z"
+                fill="none" stroke="#3B82F6" stroke-width="2"/>
+          <!-- Center hole -->
+          <circle cx="250" cy="190" r="25" fill="none" stroke="#3B82F6" stroke-width="1.5"/>
+          <line x1="250" y1="160" x2="250" y2="220" stroke="#3B82F6" stroke-width="0.5" stroke-dasharray="3,3"/>
+          <line x1="220" y1="190" x2="280" y2="190" stroke="#3B82F6" stroke-width="0.5" stroke-dasharray="3,3"/>
+          <!-- Dimension lines -->
+          <line x1="100" y1="70" x2="400" y2="70" stroke="#8B9DAF" stroke-width="0.8"/>
+          <line x1="100" y1="65" x2="100" y2="100" stroke="#8B9DAF" stroke-width="0.5"/>
+          <line x1="400" y1="65" x2="400" y2="100" stroke="#8B9DAF" stroke-width="0.5"/>
+          <text x="230" y="65" fill="#F59E0B" font-family="JetBrains Mono" font-size="11">300.00</text>
+          <!-- Vertical dim -->
+          <line x1="440" y1="100" x2="440" y2="280" stroke="#8B9DAF" stroke-width="0.8"/>
+          <line x1="400" y1="100" x2="445" y2="100" stroke="#8B9DAF" stroke-width="0.5"/>
+          <line x1="400" y1="280" x2="445" y2="280" stroke="#8B9DAF" stroke-width="0.5"/>
+          <text x="448" y="195" fill="#F59E0B" font-family="JetBrains Mono" font-size="11">180.00</text>
+          <!-- Hole dimension -->
+          <line x1="275" y1="190" x2="310" y2="160" stroke="#8B9DAF" stroke-width="0.5"/>
+          <text x="312" y="158" fill="#F59E0B" font-family="JetBrains Mono" font-size="10">&empty;50.00</text>
+          <!-- Bolt holes -->
+          <circle cx="130" cy="120" r="6" fill="none" stroke="#3B82F6" stroke-width="1"/>
+          <circle cx="370" cy="120" r="6" fill="none" stroke="#3B82F6" stroke-width="1"/>
+          <circle cx="130" cy="260" r="6" fill="none" stroke="#3B82F6" stroke-width="1"/>
+          <circle cx="370" cy="260" r="6" fill="none" stroke="#3B82F6" stroke-width="1"/>
+          <!-- Material note -->
+          <text x="30" y="340" fill="#8B9DAF" font-family="JetBrains Mono" font-size="10">MATERIAL: AL 6061-T6</text>
+          <text x="30" y="355" fill="#8B9DAF" font-family="JetBrains Mono" font-size="10">TOLERANCE: +/- 0.05mm</text>
+          <!-- Scale -->
+          <text x="250" y="340" fill="#8B9DAF" font-family="JetBrains Mono" font-size="10">SCALE 1:2</text>
+        </svg>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal-cancel" onclick="closeDrawingModal()" data-i18n="close">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== REVIEW MODAL ===================== -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" data-i18n="reviewReport">Review Report</span>
+      <button class="modal-close" onclick="closeReviewModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="reviewBody">
+      <!-- Populated dynamically -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal-cancel" onclick="closeReviewModal()" data-i18n="cancel">Cancel</button>
+      <button class="btn-modal-confirm" onclick="confirmSubmit()">
+        <span data-i18n="confirmSubmit">CONFIRM &amp; SUBMIT</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SUCCESS OVERLAY ===================== -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-checkmark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <div class="success-text" data-i18n="reportSubmitted">Report Submitted Successfully</div>
+  <div class="success-subtext" data-i18n="redirecting">Redirecting to dashboard...</div>
+</div>
+
+
+<script>
+// =====================================================================
+//  STATE
+// =====================================================================
+const PLANNED_MINUTES = 45;
+const DEVIATION_THRESHOLD = 0.20; // 20%
+
+const state = {
+  lang: 'en',
+  // Timers
+  sessionStart: Date.now(),
+  prep: { seconds: 0, interval: null, running: false, mode: 'timer' },
+  prod: { seconds: 0, interval: null, running: false, paused: false, mode: 'timer' },
+  // QC
+  qcResult: null,    // 'pass' | 'fail' | null
+  failReason: '',
+  // Waste
+  wasteCount: 0,
+  wasteReason: '',
+  // Tool wear
+  toolWear: null,     // 'good' | 'worn' | 'replace-soon' | 'replace-now'
+  toolWearNotes: '',
+  // Notes
+  notes: '',
+  // Draft
+  draftInterval: null
+};
+
+// =====================================================================
+//  i18n
+// =====================================================================
+const translations = {
+  en: {
+    back: 'Back',
+    pageTitle: 'LOG REPORT',
+    saveDraft: 'Save Draft',
+    partInfo: 'Part Information',
+    partNumber: 'Part #',
+    drawingNumber: 'Drawing #',
+    date: 'Date',
+    machine: 'Machine',
+    operator: 'Operator',
+    viewDrawing: 'VIEW DRAWING',
+    machinePrep: 'Machine Preparation',
+    timerMode: 'Timer',
+    manualMode: 'Manual Entry',
+    minutes: 'min',
+    reset: 'Reset',
+    production: 'Production',
+    plannedTime: 'Planned time:',
+    deviationWarning: 'Significant deviation from planned time',
+    qualityControl: 'Quality Control',
+    failureReason: 'Failure Reason',
+    selectReason: '-- Select reason --',
+    reasonDimension: 'Dimensional out of tolerance',
+    reasonSurface: 'Surface finish defect',
+    reasonMaterial: 'Material defect',
+    reasonToolmark: 'Tool marks / chatter',
+    reasonCrack: 'Crack / fracture',
+    reasonOther: 'Other',
+    controlledBy: 'Controlled by:',
+    qcRequired: 'Please select PASS or FAIL',
+    waste: 'Waste',
+    scrappedParts: 'Scrapped parts',
+    wasteReason: 'Reason for scrap',
+    wasteReasonPlaceholder: 'Describe reason for scrapped parts...',
+    toolWear: 'Tool Wear',
+    twGood: 'Good',
+    twWorn: 'Worn',
+    twReplaceSoon: 'Replace Soon',
+    twReplaceNow: 'Replace Now',
+    toolWearNotes: 'Notes (optional)',
+    toolWearNotesPlaceholder: 'Additional notes about tool condition...',
+    toolWearRequired: 'Please select tool condition',
+    notes: 'Notes',
+    notesPlaceholder: 'Additional observations, issues, or comments...',
+    submitReport: 'SUBMIT REPORT',
+    technicalDrawing: 'Technical Drawing - DWG-4521',
+    close: 'Close',
+    reviewReport: 'Review Report',
+    cancel: 'Cancel',
+    confirmSubmit: 'CONFIRM & SUBMIT',
+    reportSubmitted: 'Report Submitted Successfully',
+    redirecting: 'Redirecting to dashboard...',
+    draftSaved: 'Draft saved',
+    // Review labels
+    revPart: 'Part',
+    revDrawing: 'Drawing',
+    revDate: 'Date',
+    revMachine: 'Machine',
+    revOperator: 'Operator',
+    revPrepTime: 'Prep Time',
+    revProdTime: 'Production Time',
+    revQC: 'Quality Control',
+    revFailReason: 'Failure Reason',
+    revWaste: 'Scrapped Parts',
+    revWasteReason: 'Scrap Reason',
+    revToolWear: 'Tool Wear',
+    revNotes: 'Notes',
+    validationTitle: 'Please complete the following:',
+    validPrepTime: 'Machine Preparation time',
+    validProdTime: 'Production time',
+    validQC: 'Quality Control result',
+    validFailReason: 'Failure reason',
+    validToolWear: 'Tool wear condition'
+  },
+  sr: {
+    back: 'Nazad',
+    pageTitle: 'UNOS IZVESTAJA',
+    saveDraft: 'Sacuvaj',
+    partInfo: 'Informacije o Delu',
+    partNumber: 'Deo #',
+    drawingNumber: 'Crtez #',
+    date: 'Datum',
+    machine: 'Masina',
+    operator: 'Operater',
+    viewDrawing: 'PREGLEDAJ CRTEZ',
+    machinePrep: 'Priprema Masine',
+    timerMode: 'Tajmer',
+    manualMode: 'Rucni Unos',
+    minutes: 'min',
+    reset: 'Resetuj',
+    production: 'Proizvodnja',
+    plannedTime: 'Planirano vreme:',
+    deviationWarning: 'Znacajno odstupanje od planiranog vremena',
+    qualityControl: 'Kontrola Kvaliteta',
+    failureReason: 'Razlog Neuspeha',
+    selectReason: '-- Izaberite razlog --',
+    reasonDimension: 'Dimenzije van tolerancije',
+    reasonSurface: 'Defekt povrsine',
+    reasonMaterial: 'Defekt materijala',
+    reasonToolmark: 'Tragovi alata / vibracije',
+    reasonCrack: 'Pukotina / lom',
+    reasonOther: 'Ostalo',
+    controlledBy: 'Kontrolisao:',
+    qcRequired: 'Izaberite PROLAZ ili ODBIJENO',
+    waste: 'Skart',
+    scrappedParts: 'Skartovani delovi',
+    wasteReason: 'Razlog za skart',
+    wasteReasonPlaceholder: 'Opisite razlog za skartovane delove...',
+    toolWear: 'Habanje Alata',
+    twGood: 'Dobro',
+    twWorn: 'Istroseno',
+    twReplaceSoon: 'Zameniti Uskoro',
+    twReplaceNow: 'Zameniti Odmah',
+    toolWearNotes: 'Beleske (opciono)',
+    toolWearNotesPlaceholder: 'Dodatne beleske o stanju alata...',
+    toolWearRequired: 'Izaberite stanje alata',
+    notes: 'Beleske',
+    notesPlaceholder: 'Dodatna zapazanja, problemi ili komentari...',
+    submitReport: 'POSALJI IZVESTAJ',
+    technicalDrawing: 'Tehnicki Crtez - DWG-4521',
+    close: 'Zatvori',
+    reviewReport: 'Pregled Izvestaja',
+    cancel: 'Otkazi',
+    confirmSubmit: 'POTVRDI I POSALJI',
+    reportSubmitted: 'Izvestaj Uspesno Poslat',
+    redirecting: 'Preusmeravanje na kontrolnu tablu...',
+    draftSaved: 'Sacuvano',
+    revPart: 'Deo',
+    revDrawing: 'Crtez',
+    revDate: 'Datum',
+    revMachine: 'Masina',
+    revOperator: 'Operater',
+    revPrepTime: 'Vreme Pripreme',
+    revProdTime: 'Vreme Proizvodnje',
+    revQC: 'Kontrola Kvaliteta',
+    revFailReason: 'Razlog Neuspeha',
+    revWaste: 'Skartovani Delovi',
+    revWasteReason: 'Razlog Skarta',
+    revToolWear: 'Habanje Alata',
+    revNotes: 'Beleske',
+    validationTitle: 'Molimo popunite sledece:',
+    validPrepTime: 'Vreme pripreme masine',
+    validProdTime: 'Vreme proizvodnje',
+    validQC: 'Rezultat kontrole kvaliteta',
+    validFailReason: 'Razlog neuspeha',
+    validToolWear: 'Stanje habanja alata'
+  }
+};
+
+function t(key) {
+  return (translations[state.lang] && translations[state.lang][key]) || key;
+}
+
+function setLanguage(lang) {
+  state.lang = lang;
+  document.getElementById('langEN').classList.toggle('active', lang === 'en');
+  document.getElementById('langSR').classList.toggle('active', lang === 'sr');
+
+  // Update all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[lang][key]) {
+      el.textContent = translations[lang][key];
+    }
+  });
+
+  // Update placeholders
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (translations[lang][key]) {
+      el.placeholder = translations[lang][key];
+    }
+  });
+}
+
+// =====================================================================
+//  SESSION TIMER
+// =====================================================================
+function updateSessionTimer() {
+  const elapsed = Math.floor((Date.now() - state.sessionStart) / 1000);
+  const h = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+  const m = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+  const s = String(elapsed % 60).padStart(2, '0');
+  document.getElementById('sessionTimer').textContent = h + ':' + m + ':' + s;
+}
+setInterval(updateSessionTimer, 1000);
+
+// =====================================================================
+//  TIMER FUNCTIONS
+// =====================================================================
+function formatTimer(totalSeconds) {
+  const m = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+  const s = String(totalSeconds % 60).padStart(2, '0');
+  return m + ':' + s;
+}
+
+function updateTimerDisplay(type) {
+  const display = document.getElementById(type + 'TimerDisplay');
+  display.textContent = formatTimer(state[type].seconds);
+
+  display.classList.remove('running', 'paused');
+  if (state[type].running && !state[type].paused) {
+    display.classList.add('running');
+  } else if (state[type].paused) {
+    display.classList.add('paused');
+  }
+}
+
+function startTimer(type) {
+  const s = state[type];
+  if (s.running && !s.paused) return;
+
+  if (s.paused) {
+    // Resume from pause
+    s.paused = false;
+  }
+
+  s.running = true;
+  s.interval = setInterval(() => {
+    if (!s.paused) {
+      s.seconds++;
+      updateTimerDisplay(type);
+    }
+  }, 1000);
+
+  // Update buttons
+  if (type === 'prep') {
+    document.getElementById('prepStartBtn').disabled = true;
+    document.getElementById('prepStopBtn').disabled = false;
+  } else {
+    document.getElementById('prodStartBtn').disabled = true;
+    document.getElementById('prodPauseBtn').disabled = false;
+    document.getElementById('prodStopBtn').disabled = false;
+  }
+
+  updateTimerDisplay(type);
+}
+
+function pauseTimer(type) {
+  const s = state[type];
+  if (!s.running) return;
+
+  if (s.paused) {
+    // Resume
+    s.paused = false;
+    document.getElementById('prodPauseBtn').innerHTML =
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="4" height="16"/><rect x="15" y="4" width="4" height="16"/></svg> PAUSE';
+  } else {
+    s.paused = true;
+    document.getElementById('prodPauseBtn').innerHTML =
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> RESUME';
+  }
+  updateTimerDisplay(type);
+}
+
+function stopTimer(type) {
+  const s = state[type];
+  if (!s.running) return;
+
+  clearInterval(s.interval);
+  s.interval = null;
+  s.running = false;
+  s.paused = false;
+
+  // Update buttons
+  if (type === 'prep') {
+    document.getElementById('prepStartBtn').disabled = false;
+    document.getElementById('prepStopBtn').disabled = true;
+  } else {
+    document.getElementById('prodStartBtn').disabled = false;
+    document.getElementById('prodPauseBtn').disabled = true;
+    document.getElementById('prodStopBtn').disabled = true;
+    document.getElementById('prodPauseBtn').innerHTML =
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="4" height="16"/><rect x="15" y="4" width="4" height="16"/></svg> PAUSE';
+
+    // Check deviation
+    checkDeviation('prod');
+  }
+
+  updateTimerDisplay(type);
+}
+
+function resetTimer(type) {
+  const s = state[type];
+  if (s.interval) clearInterval(s.interval);
+  s.seconds = 0;
+  s.interval = null;
+  s.running = false;
+  s.paused = false;
+
+  updateTimerDisplay(type);
+
+  if (type === 'prep') {
+    document.getElementById('prepStartBtn').disabled = false;
+    document.getElementById('prepStopBtn').disabled = true;
+  } else {
+    document.getElementById('prodStartBtn').disabled = false;
+    document.getElementById('prodPauseBtn').disabled = true;
+    document.getElementById('prodStopBtn').disabled = true;
+    document.getElementById('prodPauseBtn').innerHTML =
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="4" height="16"/><rect x="15" y="4" width="4" height="16"/></svg> PAUSE';
+    document.getElementById('prodDeviationWarning').classList.remove('visible');
+  }
+}
+
+function toggleTimerMode(type) {
+  const s = state[type];
+  const toggle = document.getElementById(type === 'prep' ? 'prepModeToggle' : 'prodModeToggle');
+  const timerEl = document.getElementById(type === 'prep' ? 'prepTimerMode' : 'prodTimerMode');
+  const manualEl = document.getElementById(type === 'prep' ? 'prepManualMode' : 'prodManualMode');
+
+  if (s.mode === 'timer') {
+    // Switch to manual - stop any running timer
+    if (s.running) stopTimer(type);
+    s.mode = 'manual';
+    toggle.classList.add('active');
+    timerEl.classList.add('hidden');
+    manualEl.classList.remove('hidden');
+  } else {
+    s.mode = 'timer';
+    toggle.classList.remove('active');
+    timerEl.classList.remove('hidden');
+    manualEl.classList.add('hidden');
+  }
+}
+
+// =====================================================================
+//  DEVIATION CHECK
+// =====================================================================
+function checkDeviation(type) {
+  if (type !== 'prod') return;
+
+  let actualMinutes;
+  if (state.prod.mode === 'manual') {
+    const val = document.getElementById('prodManualInput').value;
+    actualMinutes = val ? parseFloat(val) : null;
+  } else {
+    actualMinutes = state.prod.seconds / 60;
+  }
+
+  const warning = document.getElementById('prodDeviationWarning');
+  if (actualMinutes !== null && actualMinutes > 0) {
+    const deviation = Math.abs(actualMinutes - PLANNED_MINUTES) / PLANNED_MINUTES;
+    if (deviation > DEVIATION_THRESHOLD) {
+      warning.classList.add('visible');
+    } else {
+      warning.classList.remove('visible');
+    }
+  } else {
+    warning.classList.remove('visible');
+  }
+}
+
+// =====================================================================
+//  QUALITY CONTROL
+// =====================================================================
+function setQC(result) {
+  state.qcResult = result;
+
+  document.getElementById('qcPassBtn').classList.toggle('selected', result === 'pass');
+  document.getElementById('qcFailBtn').classList.toggle('selected', result === 'fail');
+  document.getElementById('failReasonContainer').classList.toggle('visible', result === 'fail');
+  document.getElementById('qcValidation').classList.remove('visible');
+
+  // Clear fail reason when switching to pass
+  if (result === 'pass') {
+    document.getElementById('failReasonSelect').value = '';
+    state.failReason = '';
+  }
+}
+
+// =====================================================================
+//  WASTE
+// =====================================================================
+function adjustWaste(delta) {
+  state.wasteCount = Math.max(0, state.wasteCount + delta);
+  const display = document.getElementById('wasteValue');
+  display.textContent = state.wasteCount;
+  display.classList.toggle('has-waste', state.wasteCount > 0);
+
+  document.getElementById('wasteMinusBtn').disabled = state.wasteCount === 0;
+  document.getElementById('wasteReasonContainer').classList.toggle('visible', state.wasteCount > 0);
+}
+
+// =====================================================================
+//  TOOL WEAR
+// =====================================================================
+function setToolWear(value) {
+  state.toolWear = value;
+  document.querySelectorAll('.tool-wear-btn').forEach(btn => btn.classList.remove('selected'));
+
+  const classMap = { 'good': '.good', 'worn': '.worn', 'replace-soon': '.replace-soon', 'replace-now': '.replace-now' };
+  document.querySelector('.tool-wear-btn' + classMap[value]).classList.add('selected');
+  document.getElementById('toolWearValidation').classList.remove('visible');
+}
+
+// =====================================================================
+//  DRAFT SAVE
+// =====================================================================
+function saveDraft() {
+  const statusEl = document.getElementById('draftStatus');
+  statusEl.textContent = t('draftSaved');
+  statusEl.classList.add('visible');
+  setTimeout(() => {
+    statusEl.classList.remove('visible');
+    setTimeout(() => { statusEl.textContent = ''; }, 300);
+  }, 2500);
+}
+
+// Auto-save draft every 30s
+state.draftInterval = setInterval(saveDraft, 30000);
+
+// =====================================================================
+//  VALIDATION
+// =====================================================================
+function getTimerMinutes(type) {
+  if (state[type].mode === 'manual') {
+    const input = document.getElementById(type === 'prep' ? 'prepManualInput' : 'prodManualInput');
+    return input.value ? parseFloat(input.value) : null;
+  } else {
+    return state[type].seconds > 0 ? (state[type].seconds / 60) : null;
+  }
+}
+
+function validate() {
+  const errors = [];
+  let valid = true;
+
+  // Clear previous
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('needs-attention'));
+  document.querySelectorAll('.validation-msg').forEach(m => m.classList.remove('visible'));
+
+  // Prep time
+  const prepMin = getTimerMinutes('prep');
+  if (prepMin === null || prepMin <= 0) {
+    errors.push(t('validPrepTime'));
+    document.getElementById('sectionPrep').classList.add('needs-attention');
+    valid = false;
+  }
+
+  // Production time
+  const prodMin = getTimerMinutes('prod');
+  if (prodMin === null || prodMin <= 0) {
+    errors.push(t('validProdTime'));
+    document.getElementById('sectionProduction').classList.add('needs-attention');
+    valid = false;
+  }
+
+  // QC
+  if (!state.qcResult) {
+    errors.push(t('validQC'));
+    document.getElementById('sectionQC').classList.add('needs-attention');
+    document.getElementById('qcValidation').classList.add('visible');
+    valid = false;
+  }
+
+  // Fail reason if fail selected
+  if (state.qcResult === 'fail') {
+    state.failReason = document.getElementById('failReasonSelect').value;
+    if (!state.failReason) {
+      errors.push(t('validFailReason'));
+      document.getElementById('sectionQC').classList.add('needs-attention');
+      valid = false;
+    }
+  }
+
+  // Tool wear
+  if (!state.toolWear) {
+    errors.push(t('validToolWear'));
+    document.getElementById('sectionToolWear').classList.add('needs-attention');
+    document.getElementById('toolWearValidation').classList.add('visible');
+    valid = false;
+  }
+
+  // Scroll to first error
+  if (!valid) {
+    const firstError = document.querySelector('.section.needs-attention');
+    if (firstError) {
+      firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  return { valid, errors };
+}
+
+// =====================================================================
+//  SUBMIT
+// =====================================================================
+function submitReport() {
+  const { valid, errors } = validate();
+  if (!valid) return;
+
+  // Gather data
+  const prepMin = getTimerMinutes('prep');
+  const prodMin = getTimerMinutes('prod');
+  state.failReason = document.getElementById('failReasonSelect').value;
+  state.wasteReason = document.getElementById('wasteReasonInput') ? document.getElementById('wasteReasonInput').value : '';
+  state.toolWearNotes = document.getElementById('toolWearNotes').value;
+  state.notes = document.getElementById('notesTextarea').value;
+
+  // Build review
+  const toolWearLabels = {
+    'good': t('twGood'),
+    'worn': t('twWorn'),
+    'replace-soon': t('twReplaceSoon'),
+    'replace-now': t('twReplaceNow')
+  };
+
+  const failReasonLabels = {
+    'dimension': t('reasonDimension'),
+    'surface': t('reasonSurface'),
+    'material': t('reasonMaterial'),
+    'toolmark': t('reasonToolmark'),
+    'crack': t('reasonCrack'),
+    'other': t('reasonOther')
+  };
+
+  let html = '';
+  html += reviewRow(t('revPart'), 'ALU-BRK-089');
+  html += reviewRow(t('revDrawing'), 'DWG-4521');
+  html += reviewRow(t('revDate'), '2026-03-25');
+  html += reviewRow(t('revMachine'), 'CNC-07');
+  html += reviewRow(t('revOperator'), 'Marko P.');
+  html += reviewRow(t('revPrepTime'), prepMin.toFixed(1) + ' min');
+  html += reviewRow(t('revProdTime'), prodMin.toFixed(1) + ' min');
+
+  const qcText = state.qcResult === 'pass' ? 'PASS' : 'FAIL';
+  const qcColor = state.qcResult === 'pass' ? 'var(--success)' : 'var(--danger)';
+  html += '<div class="review-row"><span class="review-label">' + t('revQC') + '</span><span class="review-value" style="color:' + qcColor + '">' + qcText + '</span></div>';
+
+  if (state.qcResult === 'fail' && state.failReason) {
+    html += reviewRow(t('revFailReason'), failReasonLabels[state.failReason] || state.failReason);
+  }
+
+  html += reviewRow(t('revWaste'), String(state.wasteCount));
+  if (state.wasteCount > 0 && state.wasteReason) {
+    html += reviewRow(t('revWasteReason'), state.wasteReason);
+  }
+  html += reviewRow(t('revToolWear'), toolWearLabels[state.toolWear] || state.toolWear);
+  if (state.notes) {
+    html += reviewRow(t('revNotes'), state.notes);
+  }
+
+  document.getElementById('reviewBody').innerHTML = html;
+  document.getElementById('reviewModal').classList.add('visible');
+}
+
+function reviewRow(label, value) {
+  return '<div class="review-row"><span class="review-label">' + escapeHtml(label) + '</span><span class="review-value">' + escapeHtml(value) + '</span></div>';
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function closeReviewModal() {
+  document.getElementById('reviewModal').classList.remove('visible');
+}
+
+function confirmSubmit() {
+  document.getElementById('reviewModal').classList.remove('visible');
+
+  // Show success
+  const overlay = document.getElementById('successOverlay');
+  overlay.classList.add('visible');
+
+  // Auto-dismiss after 3 seconds
+  setTimeout(() => {
+    overlay.classList.remove('visible');
+  }, 3000);
+}
+
+// =====================================================================
+//  DRAWING MODAL
+// =====================================================================
+function openDrawingModal() {
+  document.getElementById('drawingModal').classList.add('visible');
+}
+function closeDrawingModal() {
+  document.getElementById('drawingModal').classList.remove('visible');
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      overlay.classList.remove('visible');
+    }
+  });
+});
+
+// =====================================================================
+//  INIT
+// =====================================================================
+(function init() {
+  // Set initial language (apply placeholders)
+  setLanguage('en');
+
+  // Attach change listeners for deviation check in manual mode
+  document.getElementById('prodManualInput').addEventListener('input', () => checkDeviation('prod'));
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAMTECH — Work Order Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ================================================================
+   CAMTECH — Work Order Form
+   Industrial Utilitarian Dark Theme
+   ================================================================ */
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg:             #0F1419;
+  --surface:        #1A2332;
+  --surface-raised: #1E2A3A;
+  --surface-hover:  #243347;
+  --border:         #2D3F50;
+  --border-light:   #3A5068;
+  --text-primary:   #E8EAED;
+  --text-secondary: #8B9DAF;
+  --text-muted:     #5A6B7D;
+  --accent:         #3B82F6;
+  --accent-hover:   #2563EB;
+  --accent-dim:     rgba(59, 130, 246, 0.15);
+  --success:        #10B981;
+  --success-dim:    rgba(16, 185, 129, 0.15);
+  --warning:        #F59E0B;
+  --warning-dim:    rgba(245, 158, 11, 0.15);
+  --danger:         #EF4444;
+  --danger-dim:     rgba(239, 68, 68, 0.15);
+  --idle:           #6B7280;
+  --idle-dim:       rgba(107, 114, 128, 0.15);
+  --font-mono:      'JetBrains Mono', monospace;
+  --font-sans:      'IBM Plex Sans', -apple-system, sans-serif;
+  --sidebar-w:      260px;
+  --topbar-h:       60px;
+  --radius:         6px;
+  --radius-lg:      10px;
+  --transition:     0.2s ease;
+}
+
+html { font-size: 14px; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text-primary);
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ----------------------------------------------------------------
+   Scrollbar
+   ---------------------------------------------------------------- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+/* ----------------------------------------------------------------
+   Layout Shell
+   ---------------------------------------------------------------- */
+.app-layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  grid-template-rows: var(--topbar-h) 1fr;
+  min-height: 100vh;
+}
+
+/* ----------------------------------------------------------------
+   Sidebar
+   ---------------------------------------------------------------- */
+.sidebar {
+  grid-row: 1 / -1;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  z-index: 20;
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-logo .logo-icon {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--accent), #60A5FA);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+  letter-spacing: -0.5px;
+  flex-shrink: 0;
+}
+
+.sidebar-logo .logo-text {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--text-primary);
+}
+
+.sidebar-logo .logo-sub {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+.sidebar nav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-muted);
+  padding: 12px 12px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all var(--transition);
+  cursor: pointer;
+  position: relative;
+}
+
+.nav-item:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.nav-item.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 20px;
+  background: var(--accent);
+  border-radius: 0 3px 3px 0;
+}
+
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.nav-item.active svg { opacity: 1; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  padding: 2px 7px;
+  border-radius: 10px;
+  line-height: 1.4;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.user-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7C3AED, #A78BFA);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.user-info .user-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.user-info .user-role {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--accent);
+  margin-top: 1px;
+}
+
+.lang-toggle {
+  display: flex;
+  background: var(--bg);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.lang-btn {
+  flex: 1;
+  padding: 5px 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.lang-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.lang-btn:hover:not(.active) {
+  color: var(--text-secondary);
+  background: var(--surface-hover);
+}
+
+/* ----------------------------------------------------------------
+   Top Bar
+   ---------------------------------------------------------------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 15;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.breadcrumb a {
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.breadcrumb a:hover { color: var(--accent); }
+
+.breadcrumb .sep {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.breadcrumb .current {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ----------------------------------------------------------------
+   Buttons
+   ---------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 20px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+.btn svg { width: 16px; height: 16px; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+.btn-ghost:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+  border-color: var(--border-light);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+  border-color: var(--success);
+}
+.btn-success:hover { filter: brightness(1.1); }
+
+.btn-danger-outline {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.btn-danger-outline:hover {
+  background: var(--danger-dim);
+}
+
+/* ----------------------------------------------------------------
+   Main Content
+   ---------------------------------------------------------------- */
+.main-content {
+  padding: 28px 32px;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 28px;
+  max-width: 1200px;
+}
+
+/* ----------------------------------------------------------------
+   Form Panel
+   ---------------------------------------------------------------- */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+}
+
+.panel-header svg { width: 18px; height: 18px; color: var(--accent); }
+
+.panel-body { padding: 24px; }
+
+.form-section {
+  margin-bottom: 28px;
+}
+.form-section:last-child { margin-bottom: 0; }
+
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.form-label .required {
+  color: var(--danger);
+  font-size: 13px;
+}
+
+/* Search / Select Dropdown */
+.select-wrapper {
+  position: relative;
+}
+
+.select-input {
+  width: 100%;
+  padding: 11px 14px;
+  padding-right: 40px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.select-input::placeholder { color: var(--text-muted); }
+.select-input:focus { border-color: var(--accent); }
+
+.select-wrapper .chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  pointer-events: none;
+  transition: transform var(--transition);
+}
+
+.select-wrapper.open .chevron { transform: translateY(-50%) rotate(180deg); }
+
+.dropdown-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  max-height: 240px;
+  overflow-y: auto;
+  z-index: 50;
+  display: none;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+}
+
+.dropdown-list.show { display: block; }
+
+.dropdown-item {
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background var(--transition);
+  border-bottom: 1px solid var(--border);
+}
+.dropdown-item:last-child { border-bottom: none; }
+.dropdown-item:hover { background: var(--surface-hover); }
+.dropdown-item.selected { background: var(--accent-dim); }
+
+.dropdown-item .part-number {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.dropdown-item .part-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.dropdown-empty {
+  padding: 20px 14px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Part Details Card */
+.part-details-card {
+  display: none;
+  margin-top: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+
+.part-details-card.visible { display: block; }
+
+.part-details-card .pdc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.part-details-card .pdc-title {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.part-details-card .pdc-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--success-dim);
+  color: var(--success);
+}
+
+.pdc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pdc-field .pdc-field-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.pdc-field .pdc-field-value {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* ----------------------------------------------------------------
+   Machine Grid (SCADA/HMI Style)
+   ---------------------------------------------------------------- */
+.machine-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.machine-cell {
+  position: relative;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  user-select: none;
+}
+
+.machine-cell::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transition: all var(--transition);
+}
+
+/* Machine states */
+.machine-cell[data-status="available"] {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+.machine-cell[data-status="available"]::before {
+  background: var(--success);
+  box-shadow: 0 0 6px var(--success);
+}
+.machine-cell[data-status="available"]:hover {
+  border-color: var(--success);
+  background: var(--success-dim);
+}
+
+.machine-cell[data-status="busy"] {
+  border-color: rgba(245, 158, 11, 0.3);
+}
+.machine-cell[data-status="busy"]::before {
+  background: var(--warning);
+  box-shadow: 0 0 6px var(--warning);
+  animation: pulse-amber 2s infinite;
+}
+.machine-cell[data-status="busy"]:hover {
+  border-color: var(--warning);
+  background: var(--warning-dim);
+}
+
+.machine-cell[data-status="maintenance"] {
+  border-color: rgba(239, 68, 68, 0.3);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.machine-cell[data-status="maintenance"]::before {
+  background: var(--danger);
+  box-shadow: 0 0 6px var(--danger);
+}
+
+.machine-cell.selected {
+  border-color: var(--accent) !important;
+  background: var(--accent-dim) !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25), inset 0 0 20px rgba(59, 130, 246, 0.06);
+}
+
+.machine-cell .mc-id {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.machine-cell .mc-status {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.machine-cell[data-status="available"] .mc-status { color: var(--success); }
+.machine-cell[data-status="busy"] .mc-status { color: var(--warning); }
+.machine-cell[data-status="maintenance"] .mc-status { color: var(--danger); }
+
+.machine-cell .mc-icon {
+  width: 22px;
+  height: 22px;
+  margin: 0 auto 6px;
+  color: var(--text-muted);
+}
+
+.machine-cell[data-status="available"] .mc-icon { color: var(--success); }
+.machine-cell[data-status="busy"] .mc-icon { color: var(--warning); }
+.machine-cell[data-status="maintenance"] .mc-icon { color: var(--danger); }
+
+/* Machine legend */
+.machine-legend {
+  display: flex;
+  gap: 18px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.legend-dot.green { background: var(--success); box-shadow: 0 0 4px var(--success); }
+.legend-dot.amber { background: var(--warning); box-shadow: 0 0 4px var(--warning); }
+.legend-dot.red   { background: var(--danger); box-shadow: 0 0 4px var(--danger); }
+
+/* Tooltip */
+.machine-tooltip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a1a2e;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 4px;
+  white-space: nowrap;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.machine-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--danger);
+}
+
+.machine-cell[data-status="maintenance"]:hover .machine-tooltip { display: block; }
+
+@keyframes pulse-amber {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+
+/* ----------------------------------------------------------------
+   Quantity Stepper
+   ---------------------------------------------------------------- */
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.qty-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 18px;
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: var(--font-mono);
+}
+
+.qty-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.qty-btn:active { background: var(--accent-dim); }
+
+.qty-value {
+  width: 70px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.qty-value::-webkit-inner-spin-button,
+.qty-value::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+/* ----------------------------------------------------------------
+   Priority Toggle
+   ---------------------------------------------------------------- */
+.priority-group {
+  display: flex;
+  gap: 10px;
+}
+
+.priority-btn {
+  flex: 1;
+  padding: 10px 16px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-align: center;
+}
+
+.priority-btn[data-priority="low"] {
+  color: var(--idle);
+}
+.priority-btn[data-priority="low"].active,
+.priority-btn[data-priority="low"]:hover {
+  border-color: var(--idle);
+  background: var(--idle-dim);
+  color: var(--idle);
+}
+.priority-btn[data-priority="low"].active {
+  box-shadow: 0 0 0 1px var(--idle);
+}
+
+.priority-btn[data-priority="normal"] {
+  color: var(--accent);
+}
+.priority-btn[data-priority="normal"].active,
+.priority-btn[data-priority="normal"]:hover {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+.priority-btn[data-priority="normal"].active {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.priority-btn[data-priority="high"] {
+  color: var(--danger);
+}
+.priority-btn[data-priority="high"].active,
+.priority-btn[data-priority="high"]:hover {
+  border-color: var(--danger);
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+.priority-btn[data-priority="high"].active {
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+/* ----------------------------------------------------------------
+   Date Input & Textarea
+   ---------------------------------------------------------------- */
+.form-input {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.form-input:focus { border-color: var(--accent); }
+.form-input::placeholder { color: var(--text-muted); }
+
+input[type="date"].form-input {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+input[type="date"].form-input::-webkit-calendar-picker-indicator {
+  filter: invert(0.6);
+  cursor: pointer;
+}
+
+textarea.form-input {
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.5;
+}
+
+/* ----------------------------------------------------------------
+   Summary Panel (Right)
+   ---------------------------------------------------------------- */
+.summary-panel {
+  position: sticky;
+  top: 28px;
+  align-self: start;
+}
+
+.summary-panel .panel-header {
+  background: rgba(59, 130, 246, 0.05);
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.summary-row:last-child { border-bottom: none; }
+
+.summary-row .sr-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.summary-row .sr-value {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: right;
+  max-width: 200px;
+  word-break: break-word;
+}
+
+.sr-value.empty {
+  color: var(--text-muted);
+  font-style: italic;
+  font-family: var(--font-sans);
+}
+
+.sr-value .priority-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.priority-tag.low    { background: var(--idle-dim); color: var(--idle); }
+.priority-tag.normal { background: var(--accent-dim); color: var(--accent); }
+.priority-tag.high   { background: var(--danger-dim); color: var(--danger); }
+
+/* Estimated time highlight */
+.est-time-block {
+  margin-top: 8px;
+  padding: 14px 18px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.est-time-block .etb-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--accent);
+}
+
+.est-time-block .etb-value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--accent);
+}
+
+/* Info box */
+.info-box {
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: var(--success-dim);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.info-box svg {
+  width: 16px;
+  height: 16px;
+  color: var(--success);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.info-box p {
+  font-size: 12px;
+  color: var(--success);
+  line-height: 1.45;
+}
+
+/* ----------------------------------------------------------------
+   Validation Error
+   ---------------------------------------------------------------- */
+.form-section .validation-msg {
+  display: none;
+  margin-top: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--danger);
+  align-items: center;
+  gap: 5px;
+}
+
+.form-section .validation-msg.show {
+  display: flex;
+}
+
+.form-section .validation-msg svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ----------------------------------------------------------------
+   Success Modal
+   ---------------------------------------------------------------- */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-overlay.show {
+  display: flex;
+  animation: fadeIn 0.25s ease;
+}
+
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  width: 420px;
+  max-width: 90vw;
+  padding: 36px 32px;
+  text-align: center;
+  animation: slideUp 0.3s ease;
+}
+
+.modal-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: var(--success-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-icon svg {
+  width: 28px;
+  height: 28px;
+  color: var(--success);
+}
+
+.modal-title {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.modal-subtitle {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.modal-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.modal-text .highlight {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ----------------------------------------------------------------
+   Loading Button State
+   ---------------------------------------------------------------- */
+.btn.loading {
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.btn.loading .btn-text { display: none; }
+.btn .btn-spinner { display: none; }
+.btn.loading .btn-spinner { display: inline-flex; }
+
+.spinner-icon {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ----------------------------------------------------------------
+   Responsive (keep usable below 1440)
+   ---------------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+  .summary-panel {
+    position: static;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ============================================================
+       SIDEBAR
+       ============================================================ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">CT</div>
+      <div>
+        <div class="logo-text">CAMTECH</div>
+        <div class="logo-sub">Manufacturing Suite</div>
+      </div>
+    </div>
+
+    <nav>
+      <span class="nav-label" data-i18n="nav_main">Main</span>
+
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span data-i18n="nav_dashboard">Dashboard</span>
+      </a>
+
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span data-i18n="nav_parts">Parts</span>
+      </a>
+
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span data-i18n="nav_machines">Machines</span>
+      </a>
+
+      <a class="nav-item active" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+        <span data-i18n="nav_work_orders">Work Orders</span>
+        <span class="nav-badge">3</span>
+      </a>
+
+      <span class="nav-label" data-i18n="nav_analytics">Analytics</span>
+
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span data-i18n="nav_reports">Reports</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-block">
+        <div class="user-avatar">JD</div>
+        <div class="user-info">
+          <div class="user-name">Eng. Jelena D.</div>
+          <div class="user-role">Engineer</div>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+        <button class="lang-btn" data-lang="sr" onclick="setLanguage('sr')">SR</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       TOP BAR
+       ============================================================ -->
+  <header class="topbar">
+    <div class="breadcrumb">
+      <a href="#" data-i18n="nav_work_orders">Work Orders</a>
+      <span class="sep">/</span>
+      <span class="current" data-i18n="breadcrumb_create">Create New</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="handleCancel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span data-i18n="btn_cancel">Cancel</span>
+      </button>
+      <button class="btn btn-primary" id="createBtn" onclick="handleSubmit()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span class="btn-text" data-i18n="btn_create">Create Work Order</span>
+        <span class="btn-spinner"><span class="spinner-icon"></span> <span data-i18n="btn_creating">Creating...</span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN CONTENT
+       ============================================================ -->
+  <main class="main-content">
+    <div class="content-grid">
+
+      <!-- LEFT — Form Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+          <span data-i18n="form_title">NEW WORK ORDER</span>
+        </div>
+        <div class="panel-body">
+
+          <!-- 1. Select Part -->
+          <div class="form-section" id="partSection">
+            <label class="form-label">
+              <span data-i18n="label_select_part">Select Part</span>
+              <span class="required">*</span>
+            </label>
+            <div class="select-wrapper" id="partSelectWrapper">
+              <input
+                type="text"
+                class="select-input"
+                id="partSearch"
+                autocomplete="off"
+                data-i18n-placeholder="placeholder_search_part"
+                placeholder="Search by part number or description..."
+                onfocus="openPartDropdown()"
+                oninput="filterParts()"
+              >
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              <div class="dropdown-list" id="partDropdown"></div>
+            </div>
+            <div class="validation-msg" id="partError">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span data-i18n="error_part_required">Please select a part</span>
+            </div>
+            <div class="part-details-card" id="partDetailsCard">
+              <div class="pdc-header">
+                <span class="pdc-title" id="pdcPartNumber">—</span>
+                <span class="pdc-badge" id="pdcBadge" data-i18n="badge_in_stock">IN STOCK</span>
+              </div>
+              <div class="pdc-grid">
+                <div class="pdc-field">
+                  <div class="pdc-field-label" data-i18n="pdc_material">Material</div>
+                  <div class="pdc-field-value" id="pdcMaterial">—</div>
+                </div>
+                <div class="pdc-field">
+                  <div class="pdc-field-label" data-i18n="pdc_planned_time">Planned Time</div>
+                  <div class="pdc-field-value" id="pdcPlannedTime">—</div>
+                </div>
+                <div class="pdc-field">
+                  <div class="pdc-field-label" data-i18n="pdc_tolerance">Tolerance</div>
+                  <div class="pdc-field-value" id="pdcTolerance">—</div>
+                </div>
+                <div class="pdc-field">
+                  <div class="pdc-field-label" data-i18n="pdc_revision">Revision</div>
+                  <div class="pdc-field-value" id="pdcRevision">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Select Machine -->
+          <div class="form-section" id="machineSection">
+            <label class="form-label">
+              <span data-i18n="label_select_machine">Select Machine</span>
+              <span class="required">*</span>
+            </label>
+            <div class="machine-grid" id="machineGrid"></div>
+            <div class="machine-legend">
+              <div class="legend-item"><span class="legend-dot green"></span> <span data-i18n="legend_available">Available</span></div>
+              <div class="legend-item"><span class="legend-dot amber"></span> <span data-i18n="legend_busy">Busy</span></div>
+              <div class="legend-item"><span class="legend-dot red"></span> <span data-i18n="legend_maintenance">Maintenance</span></div>
+            </div>
+            <div class="validation-msg" id="machineError">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span data-i18n="error_machine_required">Please select a machine</span>
+            </div>
+          </div>
+
+          <!-- 3. Quantity -->
+          <div class="form-section">
+            <label class="form-label">
+              <span data-i18n="label_quantity">Quantity</span>
+            </label>
+            <div class="qty-stepper">
+              <button class="qty-btn" onclick="changeQty(-1)">−</button>
+              <input type="number" class="qty-value" id="qtyInput" value="1" min="1" max="9999" onchange="validateQty()" oninput="updateSummary()">
+              <button class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+          </div>
+
+          <!-- 4. Priority -->
+          <div class="form-section">
+            <label class="form-label">
+              <span data-i18n="label_priority">Priority</span>
+            </label>
+            <div class="priority-group">
+              <button class="priority-btn" data-priority="low" onclick="setPriority('low')">
+                <span data-i18n="priority_low">Low</span>
+              </button>
+              <button class="priority-btn active" data-priority="normal" onclick="setPriority('normal')">
+                <span data-i18n="priority_normal">Normal</span>
+              </button>
+              <button class="priority-btn" data-priority="high" onclick="setPriority('high')">
+                <span data-i18n="priority_high">High</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 5. Due Date -->
+          <div class="form-section">
+            <label class="form-label">
+              <span data-i18n="label_due_date">Due Date</span>
+            </label>
+            <input type="date" class="form-input" id="dueDateInput" onchange="updateSummary()">
+          </div>
+
+          <!-- 6. Notes -->
+          <div class="form-section">
+            <label class="form-label">
+              <span data-i18n="label_notes">Notes</span>
+              <span style="color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;margin-left:4px" data-i18n="label_optional">(optional)</span>
+            </label>
+            <textarea class="form-input" id="notesInput" data-i18n-placeholder="placeholder_notes" placeholder="Add any special instructions, setup notes, or comments..." oninput="updateSummary()"></textarea>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RIGHT — Summary Panel -->
+      <div class="summary-panel">
+        <div class="panel">
+          <div class="panel-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span data-i18n="summary_title">WORK ORDER SUMMARY</span>
+          </div>
+          <div class="panel-body">
+
+            <div class="summary-row">
+              <span class="sr-label" data-i18n="summary_part">Part</span>
+              <span class="sr-value empty" id="sumPart" data-i18n="summary_not_selected">Not selected</span>
+            </div>
+
+            <div class="summary-row">
+              <span class="sr-label" data-i18n="summary_machine">Machine</span>
+              <span class="sr-value empty" id="sumMachine" data-i18n="summary_not_selected">Not selected</span>
+            </div>
+
+            <div class="summary-row">
+              <span class="sr-label" data-i18n="summary_quantity">Quantity</span>
+              <span class="sr-value" id="sumQty">1</span>
+            </div>
+
+            <div class="summary-row">
+              <span class="sr-label" data-i18n="summary_priority">Priority</span>
+              <span class="sr-value" id="sumPriority"><span class="priority-tag normal">NORMAL</span></span>
+            </div>
+
+            <div class="summary-row">
+              <span class="sr-label" data-i18n="summary_due_date">Due Date</span>
+              <span class="sr-value empty" id="sumDueDate" data-i18n="summary_not_set">Not set</span>
+            </div>
+
+            <div class="summary-row" id="sumNotesRow" style="display:none;">
+              <span class="sr-label" data-i18n="summary_notes">Notes</span>
+              <span class="sr-value" id="sumNotes" style="font-family:var(--font-sans);font-size:12px;"></span>
+            </div>
+
+            <div class="est-time-block">
+              <span class="etb-label" data-i18n="summary_est_time">Est. Total Time</span>
+              <span class="etb-value" id="sumEstTime">—</span>
+            </div>
+
+            <div class="info-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <p data-i18n="summary_info">A Log Report template will be auto-generated upon work order creation.</p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+</div>
+
+<!-- ============================================================
+     SUCCESS MODAL
+     ============================================================ -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal-box">
+    <div class="modal-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="modal-title" data-i18n="modal_title">Work Order Created!</div>
+    <div class="modal-subtitle" id="modalWoId">#WO-2024-0047</div>
+    <div class="modal-text">
+      <span data-i18n="modal_text_1">Your work order has been submitted successfully.</span><br>
+      <span class="highlight" data-i18n="modal_text_2">Log report template has been auto-generated.</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()" data-i18n="modal_btn_another">Create Another</button>
+      <button class="btn btn-success" onclick="goToWorkOrders()">
+        <span data-i18n="modal_btn_view">View Work Orders</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+(function() {
+  'use strict';
+
+  /* ==============================================================
+     DATA
+     ============================================================== */
+  const PARTS = [
+    {
+      id: 'ALU-BRACKET-2024-089',
+      desc: { en: 'Aluminum Mounting Bracket — CNC Milled', sr: 'Aluminijumski nosac — CNC glodanje' },
+      material: { en: 'Aluminum 6061-T6', sr: 'Aluminijum 6061-T6' },
+      plannedMin: 12,
+      tolerance: '±0.05 mm',
+      revision: 'Rev C',
+      stock: true
+    },
+    {
+      id: 'STEEL-SHAFT-2024-156',
+      desc: { en: 'Precision Drive Shaft — Turned & Ground', sr: 'Precizna pogonska osovina — strugana i brusena' },
+      material: { en: 'Steel AISI 4140', sr: 'Celik AISI 4140' },
+      plannedMin: 28,
+      tolerance: '±0.02 mm',
+      revision: 'Rev A',
+      stock: true
+    },
+    {
+      id: 'COPPER-FITTING-2024-201',
+      desc: { en: 'Copper Hydraulic Fitting — Precision Turned', sr: 'Bakarni hidraulicni prikljucak — precizno strugan' },
+      material: { en: 'Copper C110', sr: 'Bakar C110' },
+      plannedMin: 8,
+      tolerance: '±0.10 mm',
+      revision: 'Rev B',
+      stock: true
+    },
+    {
+      id: 'BRASS-PLUG-2024-044',
+      desc: { en: 'Brass Sealing Plug — Threaded M16', sr: 'Mesani zaptivni cep — navoj M16' },
+      material: { en: 'Brass CuZn39Pb3', sr: 'Mesing CuZn39Pb3' },
+      plannedMin: 5,
+      tolerance: '±0.08 mm',
+      revision: 'Rev D',
+      stock: false
+    }
+  ];
+
+  const MACHINES = [
+    { id: 'CNC-01', status: 'busy' },
+    { id: 'CNC-02', status: 'busy' },
+    { id: 'CNC-03', status: 'available' },
+    { id: 'CNC-04', status: 'busy' },
+    { id: 'CNC-05', status: 'busy' },
+    { id: 'CNC-06', status: 'maintenance' },
+    { id: 'CNC-07', status: 'busy' },
+    { id: 'CNC-08', status: 'available' },
+    { id: 'CNC-09', status: 'busy' },
+    { id: 'CNC-10', status: 'busy' },
+    { id: 'CNC-11', status: 'busy' },
+    { id: 'CNC-12', status: 'available' }
+  ];
+
+  const I18N = {
+    en: {
+      nav_main: 'Main',
+      nav_analytics: 'Analytics',
+      nav_dashboard: 'Dashboard',
+      nav_parts: 'Parts',
+      nav_machines: 'Machines',
+      nav_work_orders: 'Work Orders',
+      nav_reports: 'Reports',
+      breadcrumb_create: 'Create New',
+      btn_cancel: 'Cancel',
+      btn_create: 'Create Work Order',
+      btn_creating: 'Creating...',
+      form_title: 'NEW WORK ORDER',
+      label_select_part: 'Select Part',
+      label_select_machine: 'Select Machine',
+      label_quantity: 'Quantity',
+      label_priority: 'Priority',
+      label_due_date: 'Due Date',
+      label_notes: 'Notes',
+      label_optional: '(optional)',
+      placeholder_search_part: 'Search by part number or description...',
+      placeholder_notes: 'Add any special instructions, setup notes, or comments...',
+      error_part_required: 'Please select a part',
+      error_machine_required: 'Please select a machine',
+      badge_in_stock: 'IN STOCK',
+      badge_low_stock: 'LOW STOCK',
+      pdc_material: 'Material',
+      pdc_planned_time: 'Planned Time',
+      pdc_tolerance: 'Tolerance',
+      pdc_revision: 'Revision',
+      priority_low: 'Low',
+      priority_normal: 'Normal',
+      priority_high: 'High',
+      legend_available: 'Available',
+      legend_busy: 'Busy',
+      legend_maintenance: 'Maintenance',
+      status_available: 'AVAILABLE',
+      status_busy: 'BUSY',
+      status_maintenance: 'OFFLINE',
+      tooltip_maintenance: 'Under maintenance — unavailable',
+      summary_title: 'WORK ORDER SUMMARY',
+      summary_part: 'Part',
+      summary_machine: 'Machine',
+      summary_quantity: 'Quantity',
+      summary_priority: 'Priority',
+      summary_due_date: 'Due Date',
+      summary_notes: 'Notes',
+      summary_est_time: 'Est. Total Time',
+      summary_not_selected: 'Not selected',
+      summary_not_set: 'Not set',
+      summary_info: 'A Log Report template will be auto-generated upon work order creation.',
+      modal_title: 'Work Order Created!',
+      modal_text_1: 'Your work order has been submitted successfully.',
+      modal_text_2: 'Log report template has been auto-generated.',
+      modal_btn_another: 'Create Another',
+      modal_btn_view: 'View Work Orders',
+      time_min: 'min',
+      time_hr: 'h',
+      dropdown_empty: 'No matching parts found'
+    },
+    sr: {
+      nav_main: 'Glavno',
+      nav_analytics: 'Analitika',
+      nav_dashboard: 'Kontrolna tabla',
+      nav_parts: 'Delovi',
+      nav_machines: 'Masine',
+      nav_work_orders: 'Radni nalozi',
+      nav_reports: 'Izvestaji',
+      breadcrumb_create: 'Kreiraj novi',
+      btn_cancel: 'Otkazi',
+      btn_create: 'Kreiraj radni nalog',
+      btn_creating: 'Kreiranje...',
+      form_title: 'NOVI RADNI NALOG',
+      label_select_part: 'Izaberi deo',
+      label_select_machine: 'Izaberi masinu',
+      label_quantity: 'Kolicina',
+      label_priority: 'Prioritet',
+      label_due_date: 'Rok',
+      label_notes: 'Napomene',
+      label_optional: '(opciono)',
+      placeholder_search_part: 'Pretrazi po broju dela ili opisu...',
+      placeholder_notes: 'Dodajte specijalne instrukcije, napomene o podesavanju...',
+      error_part_required: 'Molimo izaberite deo',
+      error_machine_required: 'Molimo izaberite masinu',
+      badge_in_stock: 'NA STANJU',
+      badge_low_stock: 'MALO STANJE',
+      pdc_material: 'Materijal',
+      pdc_planned_time: 'Planirano vreme',
+      pdc_tolerance: 'Tolerancija',
+      pdc_revision: 'Revizija',
+      priority_low: 'Nizak',
+      priority_normal: 'Normalan',
+      priority_high: 'Visok',
+      legend_available: 'Dostupna',
+      legend_busy: 'Zauzeta',
+      legend_maintenance: 'Odrzavanje',
+      status_available: 'DOSTUPNA',
+      status_busy: 'ZAUZETA',
+      status_maintenance: 'OFFLINE',
+      tooltip_maintenance: 'Na odrzavanju — nedostupna',
+      summary_title: 'PREGLED RADNOG NALOGA',
+      summary_part: 'Deo',
+      summary_machine: 'Masina',
+      summary_quantity: 'Kolicina',
+      summary_priority: 'Prioritet',
+      summary_due_date: 'Rok',
+      summary_notes: 'Napomene',
+      summary_est_time: 'Proc. ukupno vreme',
+      summary_not_selected: 'Nije izabrano',
+      summary_not_set: 'Nije postavljeno',
+      summary_info: 'Sablon izvestaja ce biti automatski generisan pri kreiranju radnog naloga.',
+      modal_title: 'Radni nalog kreiran!',
+      modal_text_1: 'Vas radni nalog je uspesno poslat.',
+      modal_text_2: 'Sablon izvestaja je automatski generisan.',
+      modal_btn_another: 'Kreiraj drugi',
+      modal_btn_view: 'Pogledaj radne naloge',
+      time_min: 'min',
+      time_hr: 'h',
+      dropdown_empty: 'Nema rezultata pretrage'
+    }
+  };
+
+  /* ==============================================================
+     STATE
+     ============================================================== */
+  let currentLang = 'en';
+  let selectedPart = null;
+  let selectedMachine = null;
+  let currentPriority = 'normal';
+
+  /* ==============================================================
+     INITIALIZATION
+     ============================================================== */
+  document.addEventListener('DOMContentLoaded', function() {
+    buildMachineGrid();
+    buildPartDropdown();
+    setDefaultDate();
+    updateSummary();
+
+    // Close dropdown on outside click
+    document.addEventListener('click', function(e) {
+      const wrapper = document.getElementById('partSelectWrapper');
+      if (!wrapper.contains(e.target)) {
+        closePartDropdown();
+      }
+    });
+  });
+
+  function setDefaultDate() {
+    const input = document.getElementById('dueDateInput');
+    const d = new Date();
+    d.setDate(d.getDate() + 7);
+    input.value = d.toISOString().split('T')[0];
+    input.min = new Date().toISOString().split('T')[0];
+  }
+
+  /* ==============================================================
+     PART SELECTOR
+     ============================================================== */
+  function buildPartDropdown(filter) {
+    const dd = document.getElementById('partDropdown');
+    const q = (filter || '').toLowerCase();
+    const filtered = PARTS.filter(p =>
+      p.id.toLowerCase().includes(q) ||
+      p.desc[currentLang].toLowerCase().includes(q)
+    );
+
+    if (filtered.length === 0) {
+      dd.innerHTML = '<div class="dropdown-empty">' + t('dropdown_empty') + '</div>';
+      return;
+    }
+
+    dd.innerHTML = filtered.map(p => {
+      const sel = selectedPart && selectedPart.id === p.id ? ' selected' : '';
+      return `<div class="dropdown-item${sel}" onclick="window._selectPart('${p.id}')">
+        <div class="part-number">${p.id}</div>
+        <div class="part-desc">${p.desc[currentLang]}</div>
+      </div>`;
+    }).join('');
+  }
+
+  window._selectPart = function(id) {
+    const part = PARTS.find(p => p.id === id);
+    if (!part) return;
+    selectedPart = part;
+
+    const input = document.getElementById('partSearch');
+    input.value = part.id;
+    closePartDropdown();
+
+    // Show details card
+    const card = document.getElementById('partDetailsCard');
+    card.classList.add('visible');
+    document.getElementById('pdcPartNumber').textContent = part.id;
+    document.getElementById('pdcMaterial').textContent = part.material[currentLang];
+    document.getElementById('pdcPlannedTime').textContent = part.plannedMin + ' ' + t('time_min');
+    document.getElementById('pdcTolerance').textContent = part.tolerance;
+    document.getElementById('pdcRevision').textContent = part.revision;
+
+    const badge = document.getElementById('pdcBadge');
+    if (part.stock) {
+      badge.textContent = t('badge_in_stock');
+      badge.style.background = 'var(--success-dim)';
+      badge.style.color = 'var(--success)';
+    } else {
+      badge.textContent = t('badge_low_stock');
+      badge.style.background = 'var(--warning-dim)';
+      badge.style.color = 'var(--warning)';
+    }
+
+    // Clear error
+    document.getElementById('partError').classList.remove('show');
+    updateSummary();
+  };
+
+  window.openPartDropdown = function() {
+    const dd = document.getElementById('partDropdown');
+    const wrapper = document.getElementById('partSelectWrapper');
+    dd.classList.add('show');
+    wrapper.classList.add('open');
+    buildPartDropdown(document.getElementById('partSearch').value);
+  };
+
+  function closePartDropdown() {
+    document.getElementById('partDropdown').classList.remove('show');
+    document.getElementById('partSelectWrapper').classList.remove('open');
+  }
+
+  window.filterParts = function() {
+    const val = document.getElementById('partSearch').value;
+    buildPartDropdown(val);
+    if (selectedPart && val !== selectedPart.id) {
+      selectedPart = null;
+      document.getElementById('partDetailsCard').classList.remove('visible');
+      updateSummary();
+    }
+  };
+
+  /* ==============================================================
+     MACHINE GRID
+     ============================================================== */
+  function buildMachineGrid() {
+    const grid = document.getElementById('machineGrid');
+    grid.innerHTML = MACHINES.map(m => {
+      const statusLabel = t('status_' + m.status);
+      const tooltip = m.status === 'maintenance'
+        ? `<div class="machine-tooltip">${t('tooltip_maintenance')}</div>` : '';
+      const sel = selectedMachine && selectedMachine.id === m.id ? ' selected' : '';
+      return `<div class="machine-cell${sel}" data-status="${m.status}" data-id="${m.id}" onclick="window._selectMachine('${m.id}')">
+        ${tooltip}
+        <div class="mc-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </div>
+        <div class="mc-id">${m.id}</div>
+        <div class="mc-status">${statusLabel}</div>
+      </div>`;
+    }).join('');
+  }
+
+  window._selectMachine = function(id) {
+    const machine = MACHINES.find(m => m.id === id);
+    if (!machine || machine.status === 'maintenance') return;
+    selectedMachine = machine;
+
+    // Visual
+    document.querySelectorAll('.machine-cell').forEach(c => c.classList.remove('selected'));
+    document.querySelector(`.machine-cell[data-id="${id}"]`).classList.add('selected');
+
+    // Clear error
+    document.getElementById('machineError').classList.remove('show');
+    updateSummary();
+  };
+
+  /* ==============================================================
+     QUANTITY
+     ============================================================== */
+  window.changeQty = function(delta) {
+    const input = document.getElementById('qtyInput');
+    let val = parseInt(input.value, 10) || 1;
+    val = Math.max(1, val + delta);
+    input.value = val;
+    updateSummary();
+  };
+
+  window.validateQty = function() {
+    const input = document.getElementById('qtyInput');
+    let val = parseInt(input.value, 10);
+    if (isNaN(val) || val < 1) val = 1;
+    input.value = val;
+    updateSummary();
+  };
+
+  /* ==============================================================
+     PRIORITY
+     ============================================================== */
+  window.setPriority = function(p) {
+    currentPriority = p;
+    document.querySelectorAll('.priority-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.priority-btn[data-priority="${p}"]`).classList.add('active');
+    updateSummary();
+  };
+
+  /* ==============================================================
+     SUMMARY
+     ============================================================== */
+  window.updateSummary = function() {
+    // Part
+    const sumPart = document.getElementById('sumPart');
+    if (selectedPart) {
+      sumPart.textContent = selectedPart.id;
+      sumPart.classList.remove('empty');
+    } else {
+      sumPart.textContent = t('summary_not_selected');
+      sumPart.classList.add('empty');
+    }
+
+    // Machine
+    const sumMachine = document.getElementById('sumMachine');
+    if (selectedMachine) {
+      sumMachine.textContent = selectedMachine.id;
+      sumMachine.classList.remove('empty');
+    } else {
+      sumMachine.textContent = t('summary_not_selected');
+      sumMachine.classList.add('empty');
+    }
+
+    // Quantity
+    const qty = parseInt(document.getElementById('qtyInput').value, 10) || 1;
+    document.getElementById('sumQty').textContent = qty;
+
+    // Priority
+    const prioLabels = { low: t('priority_low'), normal: t('priority_normal'), high: t('priority_high') };
+    document.getElementById('sumPriority').innerHTML =
+      `<span class="priority-tag ${currentPriority}">${prioLabels[currentPriority].toUpperCase()}</span>`;
+
+    // Due date
+    const sumDate = document.getElementById('sumDueDate');
+    const dateVal = document.getElementById('dueDateInput').value;
+    if (dateVal) {
+      const d = new Date(dateVal + 'T00:00:00');
+      sumDate.textContent = d.toLocaleDateString(currentLang === 'sr' ? 'sr-Latn' : 'en-US', {
+        year: 'numeric', month: 'short', day: 'numeric'
+      });
+      sumDate.classList.remove('empty');
+    } else {
+      sumDate.textContent = t('summary_not_set');
+      sumDate.classList.add('empty');
+    }
+
+    // Notes
+    const notes = document.getElementById('notesInput').value.trim();
+    const notesRow = document.getElementById('sumNotesRow');
+    if (notes) {
+      notesRow.style.display = '';
+      document.getElementById('sumNotes').textContent = notes.length > 80 ? notes.substring(0, 80) + '...' : notes;
+    } else {
+      notesRow.style.display = 'none';
+    }
+
+    // Estimated time
+    const etEl = document.getElementById('sumEstTime');
+    if (selectedPart) {
+      const totalMin = selectedPart.plannedMin * qty;
+      if (totalMin >= 60) {
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        etEl.textContent = h + t('time_hr') + (m > 0 ? ' ' + m + t('time_min') : '');
+      } else {
+        etEl.textContent = totalMin + ' ' + t('time_min');
+      }
+    } else {
+      etEl.textContent = '—';
+    }
+  };
+
+  /* ==============================================================
+     FORM SUBMISSION
+     ============================================================== */
+  window.handleSubmit = function() {
+    let valid = true;
+
+    // Validate part
+    if (!selectedPart) {
+      document.getElementById('partError').classList.add('show');
+      valid = false;
+    } else {
+      document.getElementById('partError').classList.remove('show');
+    }
+
+    // Validate machine
+    if (!selectedMachine) {
+      document.getElementById('machineError').classList.add('show');
+      valid = false;
+    } else {
+      document.getElementById('machineError').classList.remove('show');
+    }
+
+    if (!valid) {
+      // Scroll to first error
+      const firstErr = document.querySelector('.validation-msg.show');
+      if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // Loading state
+    const btn = document.getElementById('createBtn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    // Simulate API call
+    setTimeout(function() {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      showSuccessModal();
+    }, 1800);
+  };
+
+  function showSuccessModal() {
+    document.getElementById('successModal').classList.add('show');
+  }
+
+  window.closeModal = function() {
+    document.getElementById('successModal').classList.remove('show');
+    resetForm();
+  };
+
+  window.goToWorkOrders = function() {
+    document.getElementById('successModal').classList.remove('show');
+    // In a real app, navigate to work orders list
+    alert(currentLang === 'sr' ? 'Navigacija do liste radnih naloga...' : 'Navigating to Work Orders list...');
+  };
+
+  window.handleCancel = function() {
+    if (selectedPart || selectedMachine) {
+      const msg = currentLang === 'sr'
+        ? 'Da li ste sigurni da zelite da otkazete? Nepodnesene izmene ce biti izgubljene.'
+        : 'Are you sure you want to cancel? Unsaved changes will be lost.';
+      if (!confirm(msg)) return;
+    }
+    resetForm();
+  };
+
+  function resetForm() {
+    selectedPart = null;
+    selectedMachine = null;
+    currentPriority = 'normal';
+
+    document.getElementById('partSearch').value = '';
+    document.getElementById('partDetailsCard').classList.remove('visible');
+    document.querySelectorAll('.machine-cell').forEach(c => c.classList.remove('selected'));
+    document.getElementById('qtyInput').value = 1;
+    document.querySelectorAll('.priority-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.priority-btn[data-priority="normal"]').classList.add('active');
+    setDefaultDate();
+    document.getElementById('notesInput').value = '';
+    document.getElementById('partError').classList.remove('show');
+    document.getElementById('machineError').classList.remove('show');
+    updateSummary();
+  }
+
+  /* ==============================================================
+     LANGUAGE TOGGLE
+     ============================================================== */
+  window.setLanguage = function(lang) {
+    currentLang = lang;
+
+    // Toggle button UI
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.lang === lang);
+    });
+
+    // Translate all [data-i18n] elements
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n;
+      if (I18N[lang][key] !== undefined) {
+        el.textContent = I18N[lang][key];
+      }
+    });
+
+    // Translate placeholders
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.dataset.i18nPlaceholder;
+      if (I18N[lang][key] !== undefined) {
+        el.placeholder = I18N[lang][key];
+      }
+    });
+
+    // Rebuild dynamic elements
+    buildMachineGrid();
+    buildPartDropdown(document.getElementById('partSearch').value);
+
+    // Re-show part details if selected
+    if (selectedPart) {
+      document.getElementById('pdcMaterial').textContent = selectedPart.material[currentLang];
+      document.getElementById('pdcPlannedTime').textContent = selectedPart.plannedMin + ' ' + t('time_min');
+      const badge = document.getElementById('pdcBadge');
+      badge.textContent = selectedPart.stock ? t('badge_in_stock') : t('badge_low_stock');
+    }
+
+    // Update summary
+    updateSummary();
+  };
+
+  function t(key) {
+    return (I18N[currentLang] && I18N[currentLang][key]) || key;
+  }
+
+})();
+</script>
+
+</body>
+</html>

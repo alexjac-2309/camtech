@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAMTECH - Part Definition Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-primary: #0F1419;
+  --bg-surface: #1A2332;
+  --bg-surface-raised: #1E2A3A;
+  --bg-surface-hover: #243447;
+  --border-primary: #2D3F50;
+  --border-focus: #3B82F6;
+  --border-danger: #EF4444;
+  --text-primary: #E8EAED;
+  --text-secondary: #8B9DAF;
+  --text-muted: #5A6E82;
+  --accent-blue: #3B82F6;
+  --accent-blue-hover: #2563EB;
+  --accent-blue-dim: rgba(59, 130, 246, 0.12);
+  --success-green: #10B981;
+  --success-green-dim: rgba(16, 185, 129, 0.12);
+  --warning-amber: #F59E0B;
+  --warning-amber-dim: rgba(245, 158, 11, 0.12);
+  --danger-red: #EF4444;
+  --danger-red-dim: rgba(239, 68, 68, 0.12);
+  --sidebar-width: 260px;
+  --topbar-height: 64px;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --transition: 180ms ease;
+}
+
+html {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-primary); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar {
+  width: var(--sidebar-width);
+  min-height: 100vh;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-primary);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 24px 20px;
+  border-bottom: 1px solid var(--border-primary);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-mark {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--accent-blue), #1D4ED8);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-mark svg {
+  width: 22px;
+  height: 22px;
+  fill: #fff;
+}
+
+.logo-text {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: 2px;
+  color: var(--text-primary);
+}
+
+.logo-version {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 16px 12px 8px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.93rem;
+  font-weight: 500;
+  transition: all var(--transition);
+  cursor: pointer;
+  position: relative;
+}
+
+.nav-link:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+
+.nav-link.active {
+  background: var(--accent-blue-dim);
+  color: var(--accent-blue);
+}
+
+.nav-link.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 24px;
+  background: var(--accent-blue);
+  border-radius: 0 3px 3px 0;
+}
+
+.nav-link svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.nav-link.active svg {
+  opacity: 1;
+}
+
+.sidebar-footer {
+  border-top: 1px solid var(--border-primary);
+  padding: 16px 16px 20px;
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10B981, #059669);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-role {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--success-green);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-primary);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-primary);
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.lang-btn {
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.lang-btn.active {
+  background: var(--accent-blue);
+  color: #fff;
+}
+
+.lang-btn:hover:not(.active) {
+  color: var(--text-primary);
+}
+
+/* ============================================================
+   MAIN CONTENT AREA
+   ============================================================ */
+.main-wrapper {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+.topbar {
+  height: var(--topbar-height);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.breadcrumb a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.breadcrumb a:hover {
+  color: var(--accent-blue);
+}
+
+.breadcrumb-separator {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.breadcrumb-current {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border-primary);
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.btn-primary {
+  background: var(--accent-blue);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-blue-hover);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary.saving {
+  pointer-events: none;
+  position: relative;
+  color: transparent;
+}
+
+.btn-primary.saving::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.btn-danger-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--danger-red);
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.btn-danger-ghost:hover {
+  background: var(--danger-red-dim);
+}
+
+/* ============================================================
+   PAGE CONTENT
+   ============================================================ */
+.page-content {
+  flex: 1;
+  padding: 32px;
+  max-width: 1280px;
+}
+
+.page-header {
+  margin-bottom: 32px;
+}
+
+.page-title {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.page-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+/* ============================================================
+   FORM CARD
+   ============================================================ */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-header-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.card-header-icon.blue {
+  background: var(--accent-blue-dim);
+  color: var(--accent-blue);
+}
+
+.card-header-icon.amber {
+  background: var(--warning-amber-dim);
+  color: var(--warning-amber);
+}
+
+.card-header-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.card-title {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.5px;
+}
+
+.card-body {
+  padding: 24px;
+}
+
+/* ============================================================
+   FORM ELEMENTS
+   ============================================================ */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  letter-spacing: 0.3px;
+}
+
+.form-label .required {
+  color: var(--danger-red);
+  font-weight: 700;
+}
+
+.form-label .optional {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: all var(--transition);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px var(--accent-blue-dim);
+}
+
+.form-input.error,
+.form-select.error,
+.form-textarea.error {
+  border-color: var(--danger-red);
+  box-shadow: 0 0 0 3px var(--danger-red-dim);
+}
+
+.form-error-msg {
+  display: none;
+  font-size: 0.76rem;
+  color: var(--danger-red);
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.form-error-msg.visible {
+  display: block;
+}
+
+.form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B9DAF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.form-select option {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 90px;
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+/* Number input with suffix */
+.input-with-suffix {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-with-suffix .form-input {
+  padding-right: 50px;
+}
+
+.input-suffix {
+  position: absolute;
+  right: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* Toggle switch */
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.toggle-label-text {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  min-width: 70px;
+}
+
+.toggle-label-text.active-state {
+  color: var(--success-green);
+}
+
+.toggle-label-text.archived-state {
+  color: var(--warning-amber);
+}
+
+.toggle-switch {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--border-primary);
+  border-radius: 13px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  background: var(--text-secondary);
+  border-radius: 50%;
+  transition: all var(--transition);
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background: var(--success-green);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(22px);
+  background: #fff;
+}
+
+/* ============================================================
+   DRAG & DROP ZONE
+   ============================================================ */
+.upload-zone {
+  min-height: 300px;
+  border: 2px dashed var(--border-primary);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 40px 24px;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.upload-zone:hover {
+  border-color: var(--text-muted);
+  background: rgba(59, 130, 246, 0.03);
+}
+
+.upload-zone.dragover {
+  border-color: var(--accent-blue);
+  background: var(--accent-blue-dim);
+}
+
+.upload-zone.dragover .upload-icon {
+  transform: scale(1.1);
+  color: var(--accent-blue);
+}
+
+.upload-zone.has-file {
+  border-style: solid;
+  border-color: var(--border-primary);
+  min-height: auto;
+  cursor: default;
+}
+
+.upload-icon {
+  width: 56px;
+  height: 56px;
+  color: var(--text-muted);
+  transition: all var(--transition);
+}
+
+.upload-text-primary {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.upload-text-primary span {
+  color: var(--accent-blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.upload-text-secondary {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Upload progress */
+.upload-progress {
+  display: none;
+  width: 100%;
+  max-width: 280px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upload-progress.visible {
+  display: flex;
+}
+
+.progress-bar-track {
+  width: 100%;
+  height: 4px;
+  background: var(--border-primary);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent-blue);
+  border-radius: 2px;
+  width: 0%;
+  transition: width 50ms linear;
+}
+
+.progress-text {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* File preview */
+.file-preview {
+  display: none;
+  width: 100%;
+}
+
+.file-preview.visible {
+  display: block;
+}
+
+.file-preview-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  background: var(--bg-primary);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-primary);
+}
+
+.file-thumbnail {
+  width: 120px;
+  height: 90px;
+  background: var(--bg-surface-hover);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-primary);
+}
+
+.file-thumbnail svg {
+  width: 40px;
+  height: 40px;
+  color: var(--accent-blue);
+  opacity: 0.6;
+}
+
+.file-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-name {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-all;
+  margin-bottom: 4px;
+}
+
+.file-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.file-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--success-green);
+  background: var(--success-green-dim);
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.5px;
+}
+
+.file-status svg {
+  width: 12px;
+  height: 12px;
+}
+
+.file-actions {
+  flex-shrink: 0;
+}
+
+/* Additional uploads */
+.upload-zone-small {
+  min-height: 100px;
+  border: 2px dashed var(--border-primary);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all var(--transition);
+  margin-top: 16px;
+}
+
+.upload-zone-small:hover {
+  border-color: var(--text-muted);
+  background: rgba(59, 130, 246, 0.03);
+}
+
+.upload-zone-small.dragover {
+  border-color: var(--accent-blue);
+  background: var(--accent-blue-dim);
+}
+
+.upload-zone-small svg {
+  width: 24px;
+  height: 24px;
+  color: var(--text-muted);
+}
+
+.upload-zone-small .upload-small-text {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.additional-files-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.additional-file-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+}
+
+.additional-file-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-blue-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.additional-file-icon svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent-blue);
+}
+
+.additional-file-name {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.additional-file-size {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   TOAST NOTIFICATION
+   ============================================================ */
+.toast-container {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--bg-surface-raised);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  min-width: 320px;
+  transform: translateX(120%);
+  opacity: 0;
+  transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.toast.show {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.toast.success {
+  border-left: 3px solid var(--success-green);
+}
+
+.toast.error {
+  border-left: 3px solid var(--danger-red);
+}
+
+.toast-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.toast.success .toast-icon {
+  background: var(--success-green-dim);
+  color: var(--success-green);
+}
+
+.toast.error .toast-icon {
+  background: var(--danger-red-dim);
+  color: var(--danger-red);
+}
+
+.toast-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.toast-content {
+  flex: 1;
+}
+
+.toast-title {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.toast-message {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   HIDDEN FILE INPUTS
+   ============================================================ */
+.hidden-input {
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<!-- ========== SIDEBAR ========== -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="fill:none;stroke:#fff;">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"></path>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">CAMTECH</div>
+      <div class="logo-version">CNC MFG v2.1</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label" data-i18n="nav_section_main">MAIN MENU</div>
+
+    <a href="#" class="nav-link" data-nav="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+      <span data-i18n="nav_dashboard">Dashboard</span>
+    </a>
+
+    <a href="#" class="nav-link active" data-nav="parts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+      <span data-i18n="nav_parts">Parts</span>
+    </a>
+
+    <a href="#" class="nav-link" data-nav="machines">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M12 12h.01"></path><path d="M17 12h.01"></path><path d="M7 12h.01"></path></svg>
+      <span data-i18n="nav_machines">Machines</span>
+    </a>
+
+    <a href="#" class="nav-link" data-nav="workorders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+      <span data-i18n="nav_workorders">Work Orders</span>
+    </a>
+
+    <a href="#" class="nav-link" data-nav="reports">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      <span data-i18n="nav_reports">Reports</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">JD</div>
+      <div class="user-info">
+        <div class="user-name">Eng. Jelena D.</div>
+        <div class="user-role">ENGINEER</div>
+      </div>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+      <button class="lang-btn" data-lang="sr" onclick="setLanguage('sr')">SR</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ========== MAIN ========== -->
+<main class="main-wrapper">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="breadcrumb">
+      <a href="#" data-i18n="nav_parts">Parts</a>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current" data-i18n="breadcrumb_create">Create New Part</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="handleCancel()" id="btnCancel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <span data-i18n="btn_cancel">Cancel</span>
+      </button>
+      <button class="btn btn-primary" onclick="handleSave()" id="btnSave">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        <span data-i18n="btn_save">Save Part</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- PAGE CONTENT -->
+  <div class="page-content">
+    <div class="page-header">
+      <h1 class="page-title" data-i18n="page_title">New Part Definition</h1>
+      <p class="page-subtitle" data-i18n="page_subtitle">Define part specifications and upload technical drawings for CNC manufacturing.</p>
+    </div>
+
+    <div class="form-grid">
+
+      <!-- LEFT COLUMN: FORM FIELDS -->
+      <div class="form-column-left">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+            </div>
+            <span class="card-title" data-i18n="card_part_details">Part Details</span>
+          </div>
+          <div class="card-body">
+
+            <!-- Part Number -->
+            <div class="form-group">
+              <label class="form-label" for="partNumber">
+                <span data-i18n="label_part_number">Part Number</span>
+                <span class="required">*</span>
+              </label>
+              <input type="text" id="partNumber" class="form-input" placeholder="ALU-BRACKET-2024-089" data-required="true">
+              <div class="form-error-msg" id="partNumber-error" data-i18n="error_required">This field is required</div>
+            </div>
+
+            <!-- Drawing Number -->
+            <div class="form-group">
+              <label class="form-label" for="drawingNumber">
+                <span data-i18n="label_drawing_number">Drawing Number</span>
+                <span class="required">*</span>
+              </label>
+              <input type="text" id="drawingNumber" class="form-input" placeholder="DWG-2024-00456" data-required="true">
+              <div class="form-error-msg" id="drawingNumber-error" data-i18n="error_required">This field is required</div>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+              <label class="form-label" for="description">
+                <span data-i18n="label_description">Description</span>
+                <span class="optional" data-i18n="label_optional">(optional)</span>
+              </label>
+              <textarea id="description" class="form-textarea" placeholder="Describe part purpose, key features, assembly context..." data-i18n-placeholder="placeholder_description"></textarea>
+            </div>
+
+            <!-- Material -->
+            <div class="form-group">
+              <label class="form-label" for="material">
+                <span data-i18n="label_material">Material</span>
+                <span class="required">*</span>
+              </label>
+              <select id="material" class="form-select" data-required="true">
+                <option value="" data-i18n="select_placeholder">-- Select Material --</option>
+                <option value="aluminum" data-i18n="material_aluminum">Aluminum</option>
+                <option value="steel" data-i18n="material_steel">Steel</option>
+                <option value="copper" data-i18n="material_copper">Copper</option>
+                <option value="brass" data-i18n="material_brass">Brass</option>
+                <option value="plastic" data-i18n="material_plastic">Plastic</option>
+                <option value="other" data-i18n="material_other">Other</option>
+              </select>
+              <div class="form-error-msg" id="material-error" data-i18n="error_required">This field is required</div>
+            </div>
+
+            <!-- Planned Execution Time -->
+            <div class="form-group">
+              <label class="form-label" for="execTime">
+                <span data-i18n="label_exec_time">Planned Execution Time</span>
+                <span class="required">*</span>
+              </label>
+              <div class="input-with-suffix">
+                <input type="number" id="execTime" class="form-input" placeholder="45" min="1" data-required="true">
+                <span class="input-suffix">min</span>
+              </div>
+              <div class="form-error-msg" id="execTime-error" data-i18n="error_required">This field is required</div>
+            </div>
+
+            <!-- Tolerance Class -->
+            <div class="form-group">
+              <label class="form-label" for="toleranceClass">
+                <span data-i18n="label_tolerance">Tolerance Class</span>
+                <span class="required">*</span>
+              </label>
+              <select id="toleranceClass" class="form-select" data-required="true">
+                <option value="" data-i18n="select_placeholder">-- Select Class --</option>
+                <option value="standard" data-i18n="tolerance_standard">Standard</option>
+                <option value="precision" data-i18n="tolerance_precision">Precision</option>
+                <option value="high-precision" data-i18n="tolerance_high_precision">High Precision</option>
+              </select>
+              <div class="form-error-msg" id="toleranceClass-error" data-i18n="error_required">This field is required</div>
+            </div>
+
+            <!-- Status Toggle -->
+            <div class="form-group">
+              <label class="form-label">
+                <span data-i18n="label_status">Status</span>
+              </label>
+              <div class="toggle-group">
+                <span class="toggle-label-text archived-state" id="statusLabelLeft" data-i18n="status_archived">Archived</span>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="statusToggle" checked onchange="updateStatusLabel()">
+                  <span class="toggle-slider"></span>
+                </label>
+                <span class="toggle-label-text active-state" id="statusLabelRight" data-i18n="status_active">Active</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: DRAWING UPLOAD -->
+      <div class="form-column-right">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-icon amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            </div>
+            <span class="card-title" data-i18n="card_drawings">Technical Drawings</span>
+          </div>
+          <div class="card-body">
+
+            <!-- Primary Drawing Upload -->
+            <div class="form-group">
+              <label class="form-label">
+                <span data-i18n="label_primary_drawing">Primary Drawing</span>
+                <span class="required">*</span>
+              </label>
+
+              <!-- Empty state: upload zone -->
+              <div class="upload-zone" id="primaryUploadZone" onclick="document.getElementById('primaryFileInput').click()">
+                <input type="file" id="primaryFileInput" class="hidden-input" accept=".pdf,.png,.jpg,.jpeg,.tiff,.dxf" onchange="handlePrimaryFile(this)">
+
+                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <div class="upload-text-primary" data-i18n="upload_drag_text">Drag & drop PDF or image, or <span data-i18n="upload_browse">browse</span></div>
+                <div class="upload-text-secondary" data-i18n="upload_formats">Supports: PDF, PNG, JPG, TIFF, DXF (max 25MB)</div>
+
+                <!-- Progress bar -->
+                <div class="upload-progress" id="primaryProgress">
+                  <div class="progress-bar-track">
+                    <div class="progress-bar-fill" id="primaryProgressFill"></div>
+                  </div>
+                  <div class="progress-text" id="primaryProgressText">Uploading... 0%</div>
+                </div>
+              </div>
+
+              <!-- File preview (shown after upload) -->
+              <div class="file-preview" id="primaryPreview">
+                <div class="file-preview-card">
+                  <div class="file-thumbnail">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                      <rect x="8" y="12" width="8" height="6" rx="1"></rect>
+                    </svg>
+                  </div>
+                  <div class="file-info">
+                    <div class="file-name" id="primaryFileName">drawing.pdf</div>
+                    <div class="file-meta" id="primaryFileMeta">PDF Document -- 2.4 MB</div>
+                    <div class="file-status">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <span data-i18n="status_uploaded">Uploaded</span>
+                    </div>
+                  </div>
+                  <div class="file-actions">
+                    <button class="btn btn-danger-ghost" onclick="removePrimaryFile()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                      <span data-i18n="btn_remove">Remove</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Additional Drawings -->
+            <div class="form-group" style="margin-top: 8px;">
+              <label class="form-label">
+                <span data-i18n="label_additional_drawings">Additional Drawings</span>
+                <span class="optional" data-i18n="label_optional">(optional)</span>
+              </label>
+
+              <div class="upload-zone-small" id="additionalUploadZone" onclick="document.getElementById('additionalFileInput').click()">
+                <input type="file" id="additionalFileInput" class="hidden-input" accept=".pdf,.png,.jpg,.jpeg,.tiff,.dxf" multiple onchange="handleAdditionalFiles(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <div class="upload-small-text" data-i18n="upload_additional_text">Add more drawings or reference files</div>
+              </div>
+
+              <div class="additional-files-list" id="additionalFilesList"></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /form-grid -->
+  </div><!-- /page-content -->
+</main>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* =============================================================
+   INTERNATIONALIZATION (EN / SR)
+   ============================================================= */
+const translations = {
+  en: {
+    nav_section_main: 'MAIN MENU',
+    nav_dashboard: 'Dashboard',
+    nav_parts: 'Parts',
+    nav_machines: 'Machines',
+    nav_workorders: 'Work Orders',
+    nav_reports: 'Reports',
+    breadcrumb_create: 'Create New Part',
+    btn_cancel: 'Cancel',
+    btn_save: 'Save Part',
+    btn_saving: 'Saving...',
+    btn_remove: 'Remove',
+    page_title: 'New Part Definition',
+    page_subtitle: 'Define part specifications and upload technical drawings for CNC manufacturing.',
+    card_part_details: 'Part Details',
+    card_drawings: 'Technical Drawings',
+    label_part_number: 'Part Number',
+    label_drawing_number: 'Drawing Number',
+    label_description: 'Description',
+    label_optional: '(optional)',
+    label_material: 'Material',
+    label_exec_time: 'Planned Execution Time',
+    label_tolerance: 'Tolerance Class',
+    label_status: 'Status',
+    label_primary_drawing: 'Primary Drawing',
+    label_additional_drawings: 'Additional Drawings',
+    placeholder_description: 'Describe part purpose, key features, assembly context...',
+    select_placeholder_material: '-- Select Material --',
+    select_placeholder_tolerance: '-- Select Class --',
+    material_aluminum: 'Aluminum',
+    material_steel: 'Steel',
+    material_copper: 'Copper',
+    material_brass: 'Brass',
+    material_plastic: 'Plastic',
+    material_other: 'Other',
+    tolerance_standard: 'Standard',
+    tolerance_precision: 'Precision',
+    tolerance_high_precision: 'High Precision',
+    status_active: 'Active',
+    status_archived: 'Archived',
+    error_required: 'This field is required',
+    upload_drag_text: 'Drag & drop PDF or image, or <span>browse</span>',
+    upload_formats: 'Supports: PDF, PNG, JPG, TIFF, DXF (max 25MB)',
+    upload_additional_text: 'Add more drawings or reference files',
+    status_uploaded: 'Uploaded',
+    uploading_text: 'Uploading...',
+    toast_success_title: 'Part Saved',
+    toast_success_msg: 'Part definition has been created successfully.',
+    toast_error_title: 'Validation Error',
+    toast_error_msg: 'Please fill in all required fields.',
+    cancel_confirm: 'Discard unsaved changes?'
+  },
+  sr: {
+    nav_section_main: 'GLAVNI MENI',
+    nav_dashboard: 'Kontrolna tabla',
+    nav_parts: 'Delovi',
+    nav_machines: 'Masine',
+    nav_workorders: 'Radni nalozi',
+    nav_reports: 'Izvestaji',
+    breadcrumb_create: 'Kreiranje novog dela',
+    btn_cancel: 'Otkazi',
+    btn_save: 'Sacuvaj deo',
+    btn_saving: 'Cuvanje...',
+    btn_remove: 'Ukloni',
+    page_title: 'Definicija novog dela',
+    page_subtitle: 'Definisanje specifikacija dela i otpremanje tehnickih crteza za CNC proizvodnju.',
+    card_part_details: 'Detalji dela',
+    card_drawings: 'Tehnicki crtezi',
+    label_part_number: 'Broj dela',
+    label_drawing_number: 'Broj crteza',
+    label_description: 'Opis',
+    label_optional: '(opciono)',
+    label_material: 'Materijal',
+    label_exec_time: 'Planirano vreme izrade',
+    label_tolerance: 'Klasa tolerancije',
+    label_status: 'Status',
+    label_primary_drawing: 'Primarni crtez',
+    label_additional_drawings: 'Dodatni crtezi',
+    placeholder_description: 'Opisite namenu dela, kljucne karakteristike, kontekst sklapanja...',
+    select_placeholder_material: '-- Izaberite materijal --',
+    select_placeholder_tolerance: '-- Izaberite klasu --',
+    material_aluminum: 'Aluminijum',
+    material_steel: 'Celik',
+    material_copper: 'Bakar',
+    material_brass: 'Mesing',
+    material_plastic: 'Plastika',
+    material_other: 'Ostalo',
+    tolerance_standard: 'Standardna',
+    tolerance_precision: 'Precizna',
+    tolerance_high_precision: 'Visoka preciznost',
+    status_active: 'Aktivan',
+    status_archived: 'Arhiviran',
+    error_required: 'Ovo polje je obavezno',
+    upload_drag_text: 'Prevucite PDF ili sliku, ili <span>pretrazite</span>',
+    upload_formats: 'Podrzano: PDF, PNG, JPG, TIFF, DXF (max 25MB)',
+    upload_additional_text: 'Dodajte jos crteza ili referentnih fajlova',
+    status_uploaded: 'Otpremljeno',
+    uploading_text: 'Otpremanje...',
+    toast_success_title: 'Deo sacuvan',
+    toast_success_msg: 'Definicija dela je uspesno kreirana.',
+    toast_error_title: 'Greska u validaciji',
+    toast_error_msg: 'Molimo popunite sva obavezna polja.',
+    cancel_confirm: 'Odbaciti nesacuvane izmene?'
+  }
+};
+
+let currentLang = 'en';
+
+function setLanguage(lang) {
+  currentLang = lang;
+
+  // Toggle button states
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+
+  const t = translations[lang];
+
+  // Translate all [data-i18n] elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) {
+      if (key === 'upload_drag_text') {
+        el.innerHTML = t[key];
+      } else {
+        el.textContent = t[key];
+      }
+    }
+  });
+
+  // Translate placeholders
+  const descInput = document.getElementById('description');
+  if (descInput) descInput.placeholder = t.placeholder_description;
+
+  // Translate select option defaults
+  const materialSelect = document.getElementById('material');
+  if (materialSelect && materialSelect.options[0]) materialSelect.options[0].textContent = t.select_placeholder_material;
+  const toleranceSelect = document.getElementById('toleranceClass');
+  if (toleranceSelect && toleranceSelect.options[0]) toleranceSelect.options[0].textContent = t.select_placeholder_tolerance;
+
+  // Update material options
+  const materialKeys = ['material_aluminum', 'material_steel', 'material_copper', 'material_brass', 'material_plastic', 'material_other'];
+  for (let i = 1; i <= materialKeys.length; i++) {
+    if (materialSelect && materialSelect.options[i]) {
+      materialSelect.options[i].textContent = t[materialKeys[i-1]];
+    }
+  }
+
+  // Update tolerance options
+  const toleranceKeys = ['tolerance_standard', 'tolerance_precision', 'tolerance_high_precision'];
+  for (let i = 1; i <= toleranceKeys.length; i++) {
+    if (toleranceSelect && toleranceSelect.options[i]) {
+      toleranceSelect.options[i].textContent = t[toleranceKeys[i-1]];
+    }
+  }
+
+  // Update status label
+  updateStatusLabel();
+}
+
+/* =============================================================
+   STATUS TOGGLE
+   ============================================================= */
+function updateStatusLabel() {
+  const toggle = document.getElementById('statusToggle');
+  const leftLabel = document.getElementById('statusLabelLeft');
+  const rightLabel = document.getElementById('statusLabelRight');
+  const t = translations[currentLang];
+
+  leftLabel.textContent = t.status_archived;
+  rightLabel.textContent = t.status_active;
+
+  if (toggle.checked) {
+    leftLabel.classList.remove('archived-state');
+    leftLabel.style.opacity = '0.4';
+    rightLabel.classList.add('active-state');
+    rightLabel.style.opacity = '1';
+  } else {
+    leftLabel.classList.add('archived-state');
+    leftLabel.style.opacity = '1';
+    rightLabel.classList.remove('active-state');
+    rightLabel.style.opacity = '0.4';
+  }
+}
+
+/* =============================================================
+   SIDEBAR NAVIGATION
+   ============================================================= */
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+/* =============================================================
+   FORM VALIDATION
+   ============================================================= */
+function clearValidation() {
+  document.querySelectorAll('.form-input, .form-select').forEach(el => {
+    el.classList.remove('error');
+  });
+  document.querySelectorAll('.form-error-msg').forEach(el => {
+    el.classList.remove('visible');
+  });
+}
+
+function validateForm() {
+  clearValidation();
+  let valid = true;
+
+  const requiredFields = [
+    { id: 'partNumber', errorId: 'partNumber-error' },
+    { id: 'drawingNumber', errorId: 'drawingNumber-error' },
+    { id: 'material', errorId: 'material-error' },
+    { id: 'execTime', errorId: 'execTime-error' },
+    { id: 'toleranceClass', errorId: 'toleranceClass-error' }
+  ];
+
+  requiredFields.forEach(field => {
+    const el = document.getElementById(field.id);
+    const errorEl = document.getElementById(field.errorId);
+    if (!el.value || el.value.trim() === '') {
+      el.classList.add('error');
+      if (errorEl) errorEl.classList.add('visible');
+      valid = false;
+    }
+  });
+
+  return valid;
+}
+
+// Remove error on input
+document.querySelectorAll('.form-input, .form-select').forEach(el => {
+  const handler = () => {
+    if (el.value && el.value.trim() !== '') {
+      el.classList.remove('error');
+      const errorEl = document.getElementById(el.id + '-error');
+      if (errorEl) errorEl.classList.remove('visible');
+    }
+  };
+  el.addEventListener('input', handler);
+  el.addEventListener('change', handler);
+});
+
+/* =============================================================
+   DRAG & DROP — PRIMARY
+   ============================================================= */
+const primaryZone = document.getElementById('primaryUploadZone');
+
+['dragenter', 'dragover'].forEach(evt => {
+  primaryZone.addEventListener(evt, (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    primaryZone.classList.add('dragover');
+  });
+});
+
+['dragleave', 'drop'].forEach(evt => {
+  primaryZone.addEventListener(evt, (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    primaryZone.classList.remove('dragover');
+  });
+});
+
+primaryZone.addEventListener('drop', (e) => {
+  const files = e.dataTransfer.files;
+  if (files.length > 0) {
+    simulatePrimaryUpload(files[0]);
+  }
+});
+
+function handlePrimaryFile(input) {
+  if (input.files.length > 0) {
+    simulatePrimaryUpload(input.files[0]);
+  }
+}
+
+function simulatePrimaryUpload(file) {
+  const zone = document.getElementById('primaryUploadZone');
+  const progress = document.getElementById('primaryProgress');
+  const progressFill = document.getElementById('primaryProgressFill');
+  const progressText = document.getElementById('primaryProgressText');
+  const preview = document.getElementById('primaryPreview');
+  const t = translations[currentLang];
+
+  // Hide upload icon/text, show progress
+  zone.querySelectorAll('.upload-icon, .upload-text-primary, .upload-text-secondary').forEach(el => {
+    el.style.display = 'none';
+  });
+  progress.classList.add('visible');
+  zone.style.pointerEvents = 'none';
+
+  let pct = 0;
+  const interval = setInterval(() => {
+    pct += Math.random() * 15 + 5;
+    if (pct >= 100) {
+      pct = 100;
+      clearInterval(interval);
+
+      // Show preview
+      setTimeout(() => {
+        zone.style.display = 'none';
+        preview.classList.add('visible');
+
+        const fileName = file.name || 'technical-drawing.pdf';
+        const fileSize = file.size ? formatFileSize(file.size) : '2.4 MB';
+        const ext = fileName.split('.').pop().toUpperCase();
+
+        document.getElementById('primaryFileName').textContent = fileName;
+        document.getElementById('primaryFileMeta').textContent = ext + ' Document \u2014 ' + fileSize;
+      }, 300);
+    }
+    progressFill.style.width = Math.min(pct, 100) + '%';
+    progressText.textContent = (t.uploading_text || 'Uploading...') + ' ' + Math.round(Math.min(pct, 100)) + '%';
+  }, 120);
+}
+
+function removePrimaryFile() {
+  const zone = document.getElementById('primaryUploadZone');
+  const progress = document.getElementById('primaryProgress');
+  const progressFill = document.getElementById('primaryProgressFill');
+  const preview = document.getElementById('primaryPreview');
+  const fileInput = document.getElementById('primaryFileInput');
+
+  preview.classList.remove('visible');
+  zone.style.display = '';
+  zone.style.pointerEvents = '';
+  zone.querySelectorAll('.upload-icon, .upload-text-primary, .upload-text-secondary').forEach(el => {
+    el.style.display = '';
+  });
+  progress.classList.remove('visible');
+  progressFill.style.width = '0%';
+  fileInput.value = '';
+}
+
+/* =============================================================
+   DRAG & DROP — ADDITIONAL
+   ============================================================= */
+const additionalZone = document.getElementById('additionalUploadZone');
+
+['dragenter', 'dragover'].forEach(evt => {
+  additionalZone.addEventListener(evt, (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    additionalZone.classList.add('dragover');
+  });
+});
+
+['dragleave', 'drop'].forEach(evt => {
+  additionalZone.addEventListener(evt, (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    additionalZone.classList.remove('dragover');
+  });
+});
+
+additionalZone.addEventListener('drop', (e) => {
+  const files = e.dataTransfer.files;
+  if (files.length > 0) {
+    addAdditionalFiles(files);
+  }
+});
+
+function handleAdditionalFiles(input) {
+  if (input.files.length > 0) {
+    addAdditionalFiles(input.files);
+    input.value = '';
+  }
+}
+
+let additionalFileCounter = 0;
+
+function addAdditionalFiles(fileList) {
+  const list = document.getElementById('additionalFilesList');
+
+  Array.from(fileList).forEach(file => {
+    additionalFileCounter++;
+    const id = 'additional-' + additionalFileCounter;
+    const fileName = file.name || 'drawing-' + additionalFileCounter + '.pdf';
+    const fileSize = file.size ? formatFileSize(file.size) : '1.2 MB';
+
+    const item = document.createElement('div');
+    item.className = 'additional-file-item';
+    item.id = id;
+    item.innerHTML = `
+      <div class="additional-file-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+      </div>
+      <span class="additional-file-name">${escapeHtml(fileName)}</span>
+      <span class="additional-file-size">${fileSize}</span>
+      <button class="btn btn-danger-ghost" onclick="removeAdditionalFile('${id}')" style="padding:4px 8px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function removeAdditionalFile(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(20px)';
+    el.style.transition = 'all 200ms ease';
+    setTimeout(() => el.remove(), 200);
+  }
+}
+
+/* =============================================================
+   SAVE & CANCEL
+   ============================================================= */
+function handleSave() {
+  const t = translations[currentLang];
+
+  if (!validateForm()) {
+    showToast('error', t.toast_error_title, t.toast_error_msg);
+
+    // Scroll to first error
+    const firstError = document.querySelector('.form-input.error, .form-select.error');
+    if (firstError) {
+      firstError.focus();
+      firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return;
+  }
+
+  const btn = document.getElementById('btnSave');
+  btn.classList.add('saving');
+  btn.disabled = true;
+
+  // Simulate save
+  setTimeout(() => {
+    btn.classList.remove('saving');
+    btn.disabled = false;
+    showToast('success', t.toast_success_title, t.toast_success_msg);
+  }, 1800);
+}
+
+function handleCancel() {
+  const t = translations[currentLang];
+  if (confirm(t.cancel_confirm)) {
+    // Reset form
+    document.getElementById('partNumber').value = '';
+    document.getElementById('drawingNumber').value = '';
+    document.getElementById('description').value = '';
+    document.getElementById('material').value = '';
+    document.getElementById('execTime').value = '';
+    document.getElementById('toleranceClass').value = '';
+    document.getElementById('statusToggle').checked = true;
+    updateStatusLabel();
+    clearValidation();
+    removePrimaryFile();
+    document.getElementById('additionalFilesList').innerHTML = '';
+  }
+}
+
+/* =============================================================
+   TOAST NOTIFICATIONS
+   ============================================================= */
+function showToast(type, title, message) {
+  const container = document.getElementById('toastContainer');
+
+  const iconSvg = type === 'success'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.innerHTML = `
+    <div class="toast-icon">${iconSvg}</div>
+    <div class="toast-content">
+      <div class="toast-title">${escapeHtml(title)}</div>
+      <div class="toast-message">${escapeHtml(message)}</div>
+    </div>
+  `;
+  container.appendChild(toast);
+
+  // Trigger animation
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      toast.classList.add('show');
+    });
+  });
+
+  // Auto-remove after 4s
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 300);
+  }, 4000);
+}
+
+/* =============================================================
+   UTILITIES
+   ============================================================= */
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* =============================================================
+   INITIALIZATION
+   ============================================================= */
+document.addEventListener('DOMContentLoaded', () => {
+  updateStatusLabel();
+  setLanguage('en');
+});
+</script>
+</body>
+</html>

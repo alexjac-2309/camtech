@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1024, height=768, initial-scale=1.0">
+    <title>Assigned Parts Queue — CNC-07</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================================
+           RESET & BASE
+           ============================================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0F1419;
+            color: #E8EAED;
+            width: 1024px;
+            height: 768px;
+            overflow: hidden;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        /* ============================================================
+           SCROLLBAR — subtle industrial
+           ============================================================ */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F1419;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2D3F50;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3B82F6;
+        }
+
+        /* ============================================================
+           TOP BAR
+           ============================================================ */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 56px;
+            padding: 0 24px;
+            background: #1A2332;
+            border-bottom: 1px solid #2D3F50;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .top-bar::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #3B82F620, #3B82F640, #3B82F620, transparent);
+        }
+
+        .machine-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: 0.5px;
+            color: #E8EAED;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #10B981;
+            box-shadow: 0 0 8px #10B98180, 0 0 16px #10B98140;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { box-shadow: 0 0 8px #10B98180, 0 0 16px #10B98140; }
+            50% { box-shadow: 0 0 12px #10B981A0, 0 0 24px #10B98160; }
+        }
+
+        .machine-label {
+            color: #8B9DAF;
+            font-weight: 400;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-left: -2px;
+        }
+
+        .worker-name {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            color: #E8EAED;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lang-toggle {
+            display: flex;
+            align-items: center;
+            background: #0F1419;
+            border: 1px solid #2D3F50;
+            border-radius: 6px;
+            overflow: hidden;
+            height: 36px;
+        }
+
+        .lang-btn {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            padding: 0 14px;
+            height: 100%;
+            border: none;
+            background: transparent;
+            color: #8B9DAF;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 48px;
+        }
+
+        .lang-btn.active {
+            background: #3B82F6;
+            color: #FFFFFF;
+        }
+
+        .lang-btn:not(.active):hover {
+            color: #E8EAED;
+            background: #2D3F5040;
+        }
+
+        .logout-btn {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            height: 36px;
+            padding: 0 18px;
+            border: 1px solid #EF444460;
+            background: transparent;
+            color: #EF4444;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 48px;
+        }
+
+        .logout-btn:hover {
+            background: #EF444420;
+            border-color: #EF4444;
+        }
+
+        .logout-btn:active {
+            background: #EF444430;
+            transform: scale(0.97);
+        }
+
+        /* ============================================================
+           MAIN CONTENT AREA
+           ============================================================ */
+        .main-content {
+            height: calc(768px - 56px);
+            overflow-y: auto;
+            padding: 24px;
+            scroll-behavior: smooth;
+        }
+
+        .queue-header {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .queue-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #E8EAED;
+            text-transform: uppercase;
+        }
+
+        .queue-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 400;
+            color: #8B9DAF;
+            background: #2D3F5040;
+            padding: 3px 10px;
+            border-radius: 4px;
+            border: 1px solid #2D3F50;
+        }
+
+        /* ============================================================
+           WORK ORDER CARD
+           ============================================================ */
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .work-card {
+            background: #1A2332;
+            border: 1px solid #2D3F50;
+            border-radius: 10px;
+            padding: 20px 24px;
+            border-left: 4px solid transparent;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .work-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent 60%, rgba(59, 130, 246, 0.02));
+            pointer-events: none;
+        }
+
+        .work-card:not(.card-completed):hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .work-card:not(.card-completed):active {
+            transform: translateY(0);
+        }
+
+        .card-high { border-left-color: #EF4444; }
+        .card-normal { border-left-color: #3B82F6; }
+        .card-low { border-left-color: #6B7280; }
+        .card-completed {
+            border-left-color: #10B981;
+            opacity: 0.55;
+        }
+
+        /* Card top row: priority badge + part number */
+        .card-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .card-top-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .priority-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .badge-high {
+            background: linear-gradient(135deg, #EF444425, #F59E0B20);
+            color: #F59E0B;
+            border: 1px solid #F59E0B40;
+        }
+
+        .badge-normal {
+            background: #3B82F618;
+            color: #3B82F6;
+            border: 1px solid #3B82F640;
+        }
+
+        .badge-low {
+            background: #6B728018;
+            color: #9CA3AF;
+            border: 1px solid #6B728040;
+        }
+
+        .badge-completed {
+            background: #10B98118;
+            color: #10B981;
+            border: 1px solid #10B98140;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-completed .check-icon {
+            width: 14px;
+            height: 14px;
+        }
+
+        .status-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            color: #8B9DAF;
+            padding: 4px 10px;
+            background: #0F1419;
+            border-radius: 4px;
+            border: 1px solid #2D3F50;
+            text-transform: uppercase;
+        }
+
+        .part-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 17px;
+            font-weight: 700;
+            color: #E8EAED;
+            letter-spacing: 0.3px;
+        }
+
+        /* Card details row */
+        .card-details {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #8B9DAF;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            color: #E8EAED;
+        }
+
+        .detail-separator {
+            width: 1px;
+            height: 16px;
+            background: #2D3F50;
+        }
+
+        /* Card action row */
+        .card-action {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 4px;
+        }
+
+        .start-btn {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            height: 64px;
+            padding: 0 40px;
+            background: linear-gradient(180deg, #10B981, #059669);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 8px #10B98140, inset 0 1px 0 #34D39930;
+            min-width: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+            transition: left 0.4s ease;
+        }
+
+        .start-btn:hover {
+            background: linear-gradient(180deg, #34D399, #10B981);
+            box-shadow: 0 4px 16px #10B98160, inset 0 1px 0 #6EE7B740;
+            transform: translateY(-1px);
+        }
+
+        .start-btn:hover::after {
+            left: 100%;
+        }
+
+        .start-btn:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: 0 1px 4px #10B98130;
+        }
+
+        /* Completed card overrides */
+        .card-completed .part-number {
+            color: #8B9DAF;
+        }
+        .card-completed .detail-value {
+            color: #8B9DAF;
+        }
+
+        .completed-info {
+            font-size: 13px;
+            color: #8B9DAF;
+            font-style: italic;
+        }
+
+        /* ============================================================
+           CONFIRMATION DIALOG
+           ============================================================ */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .dialog-overlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .dialog-box {
+            background: #1A2332;
+            border: 1px solid #2D3F50;
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 440px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transform: scale(0.95);
+            transition: transform 0.2s ease;
+        }
+
+        .dialog-overlay.visible .dialog-box {
+            transform: scale(1);
+        }
+
+        .dialog-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            font-weight: 700;
+            color: #E8EAED;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .dialog-part-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            font-weight: 600;
+            color: #3B82F6;
+            background: #3B82F610;
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 1px solid #3B82F630;
+            margin-bottom: 24px;
+        }
+
+        .dialog-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .dialog-btn {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 0 28px;
+            height: 48px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: none;
+            min-width: 48px;
+        }
+
+        .dialog-btn-cancel {
+            background: transparent;
+            border: 1px solid #2D3F50;
+            color: #8B9DAF;
+        }
+
+        .dialog-btn-cancel:hover {
+            background: #2D3F5030;
+            color: #E8EAED;
+        }
+
+        .dialog-btn-confirm {
+            background: linear-gradient(180deg, #10B981, #059669);
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px #10B98130;
+        }
+
+        .dialog-btn-confirm:hover {
+            background: linear-gradient(180deg, #34D399, #10B981);
+            box-shadow: 0 4px 12px #10B98150;
+        }
+
+        .dialog-btn-confirm:active {
+            transform: scale(0.97);
+        }
+
+        /* ============================================================
+           TOAST NOTIFICATION
+           ============================================================ */
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1A2332;
+            border: 1px solid #10B98160;
+            border-radius: 10px;
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            z-index: 1100;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .toast.visible {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast-icon {
+            width: 24px;
+            height: 24px;
+            color: #10B981;
+            flex-shrink: 0;
+        }
+
+        .toast-text {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            color: #E8EAED;
+        }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: #10B981;
+            border-radius: 0 0 10px 10px;
+            animation: toast-shrink 2.5s linear forwards;
+        }
+
+        @keyframes toast-shrink {
+            from { width: 100%; }
+            to { width: 0; }
+        }
+
+        /* ============================================================
+           SVG ICONS (inline)
+           ============================================================ */
+        .icon-sm {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .icon-detail {
+            color: #8B9DAF;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== TOP BAR ========== -->
+    <header class="top-bar">
+        <div class="machine-indicator">
+            <div class="status-dot"></div>
+            <div>
+                <span>CNC-07</span>
+                <div class="machine-label" data-i18n="online">ONLINE</div>
+            </div>
+        </div>
+
+        <div class="worker-name">Marko P.</div>
+
+        <div class="top-bar-right">
+            <div class="lang-toggle">
+                <button class="lang-btn active" id="langEN" onclick="setLanguage('en')">EN</button>
+                <button class="lang-btn" id="langSR" onclick="setLanguage('sr')">SR</button>
+            </div>
+            <button class="logout-btn" data-i18n="logout" onclick="handleLogout()">Logout</button>
+        </div>
+    </header>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="main-content">
+        <div class="queue-header">
+            <h1 class="queue-title" data-i18n="queueTitle">YOUR WORK QUEUE</h1>
+            <span class="queue-count" data-i18n="queueCount">3 parts</span>
+        </div>
+
+        <div class="card-list">
+
+            <!-- Card 1 — HIGH Priority -->
+            <div class="work-card card-high" data-part="ALU-BRACKET-2024-089">
+                <div class="card-top-row">
+                    <div class="card-top-left">
+                        <span class="priority-badge badge-high" data-i18n="priorityHigh">HIGH</span>
+                        <span class="part-number">ALU-BRACKET-2024-089</span>
+                    </div>
+                    <span class="status-label" data-i18n="statusPending">PENDING</span>
+                </div>
+                <div class="card-details">
+                    <div class="detail-item">
+                        <svg class="icon-sm icon-detail" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="12" height="12" rx="2"/>
+                            <path d="M5 6h6M5 8.5h4"/>
+                        </svg>
+                        <span class="detail-label" data-i18n="drawing">Drawing:</span>
+                        <span class="detail-value">DWG-4521</span>
+                    </div>
+                    <div class="detail-separator"></div>
+                    <div class="detail-item">
+                        <svg class="icon-sm icon-detail" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="10" height="10" rx="1"/>
+                            <path d="M6 6h4M6 8h2"/>
+                        </svg>
+                        <span class="detail-label" data-i18n="qty">Qty:</span>
+                        <span class="detail-value">15</span>
+                    </div>
+                    <div class="detail-separator"></div>
+                    <div class="detail-item">
+                        <svg class="icon-sm icon-detail" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="8" cy="8" r="6"/>
+                            <path d="M8 5v3l2 2"/>
+                        </svg>
+                        <span class="detail-label" data-i18n="plannedTime">Planned time:</span>
+                        <span class="detail-value">45 min</span>
+                    </div>
+                </div>
+                <div class="card-action">
+                    <div></div>
+                    <button class="start-btn" data-i18n="startWork" onclick="confirmStart('ALU-BRACKET-2024-089')">
+                        &#9654;&ensp;START WORK
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 2 — NORMAL Priority -->
+            <div class="work-card card-normal" data-part="STEEL-SHAFT-2024-156">
+                <div class="card-top-row">
+                    <div class="card-top-left">
+                        <span class="priority-badge badge-normal" data-i18n="priorityNormal">NORMAL</span>
+                        <span class="part-number">STEEL-SHAFT-2024-156</span>
+                    </div>
+                    <span class="status-label" data-i18n="statusPending">PENDING</span>
+                </div>
+                <div class="card-details">
+                    <div class="detail-item">
+                        <svg class="icon-sm icon-detail" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="12" height="12" rx="2"/>
+                            <path d="M5 6h6M5 8.5h4"/>
+                        </svg>
+                        <span class="detail-label" data-i18n="drawing">Drawing:</span>
+                        <span class="detail-value">DWG-4533</span>
+                    </div>
+                    <div class="detail-separator"></div>
+                    <div class="detail-item">
+                        <svg class="icon-sm icon-detail" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="10" height="10" rx="1"/>
+                            <path d="M6 6h4M6 8h2"/>
+                        </svg>
+                        <span class="detail-label" data-i18n="qty">Qty:</span>
+                        <span class="detail-value">8</span>
+                    </div>
+                    <div class="detail-separator"></div>
+                    <div class="detail-item">
+                        <svg class="icon-sm icon-detail" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="8" cy="8" r="6"/>
+                            <path d="M8 5v3l2 2"/>
+                        </svg>
+                        <span class="detail-label" data-i18n="plannedTime">Planned time:</span>
+                        <span class="detail-value">90 min</span>
+                    </div>
+                </div>
+                <div class="card-action">
+                    <div></div>
+                    <button class="start-btn" data-i18n="startWork" onclick="confirmStart('STEEL-SHAFT-2024-156')">
+                        &#9654;&ensp;START WORK
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 3 — LOW Priority -->
+            <div class="work-card card-low" data-part="COPPER-FITTING-2024-201">
+                <div class="card-top-row">
+                    <div class="card-top-left">
+                        <span class="priority-badge badge-low" data-i18n="priorityLow">LOW</span>
+                        <span class="part-number">COPPER-FITTING-2024-201</span>
+                    </div>
+                    <span class="status-label" data-i18n="statusPending">PENDING</span>
+                </div>
+                <div class="card-details">
+                    <div class="detail-item">
+                        <svg class="icon-sm icon-detail" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="12" height="12" rx="2"/>
+                            <path d="M5 6h6M5 8.5h4"/>
+                        </svg>
+                        <span class="detail-label" data-i18n="drawing">Drawing:</span>
+                        <span class="detail-value">DWG-4487</span>
+                    </div>
+                    <div class="detail-separator"></div>
+                    <div class="detail-item">
+                        <svg class="icon-sm icon-detail" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="10" height="10" rx="1"/>
+                            <path d="M6 6h4M6 8h2"/>
+                        </svg>
+                        <span class="detail-label" data-i18n="qty">Qty:</span>
+                        <span class="detail-value">25</span>
+                    </div>
+                    <div class="detail-separator"></div>
+                    <div class="detail-item">
+                        <svg class="icon-sm icon-detail" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="8" cy="8" r="6"/>
+                            <path d="M8 5v3l2 2"/>
+                        </svg>
+                        <span class="detail-label" data-i18n="plannedTime">Planned time:</span>
+                        <span class="detail-value">30 min</span>
+                    </div>
+                </div>
+                <div class="card-action">
+                    <div></div>
+                    <button class="start-btn" data-i18n="startWork" onclick="confirmStart('COPPER-FITTING-2024-201')">
+                        &#9654;&ensp;START WORK
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 4 — COMPLETED -->
+            <div class="work-card card-completed" data-part="BRASS-PLUG-2024-044">
+                <div class="card-top-row">
+                    <div class="card-top-left">
+                        <span class="priority-badge badge-completed">
+                            <svg class="check-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2.5 7.5l3 3 6-7"/>
+                            </svg>
+                            <span data-i18n="statusCompleted">COMPLETED</span>
+                        </span>
+                        <span class="part-number">BRASS-PLUG-2024-044</span>
+                    </div>
+                </div>
+                <div class="card-details">
+                    <div class="detail-item">
+                        <svg class="icon-sm icon-detail" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="12" height="12" rx="2"/>
+                            <path d="M5 6h6M5 8.5h4"/>
+                        </svg>
+                        <span class="detail-label" data-i18n="drawing">Drawing:</span>
+                        <span class="detail-value">DWG-4501</span>
+                    </div>
+                    <div class="detail-separator"></div>
+                    <div class="detail-item">
+                        <span class="completed-info" data-i18n="submittedAgo">Submitted 2h ago</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ========== CONFIRMATION DIALOG ========== -->
+    <div class="dialog-overlay" id="dialogOverlay" onclick="closeDialog(event)">
+        <div class="dialog-box" onclick="event.stopPropagation()">
+            <div class="dialog-title" data-i18n="confirmTitle">Confirm Action</div>
+            <div class="dialog-part-name" id="dialogPartName"></div>
+            <div class="dialog-actions">
+                <button class="dialog-btn dialog-btn-cancel" data-i18n="cancel" onclick="closeDialog()">Cancel</button>
+                <button class="dialog-btn dialog-btn-confirm" data-i18n="confirmStart" onclick="doStart()">Start Work</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== TOAST ========== -->
+    <div class="toast" id="toast">
+        <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+            <polyline points="14,2 14,8 20,8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10,9 9,9 8,9"/>
+        </svg>
+        <span class="toast-text" data-i18n="toastText">Opening Log Report...</span>
+        <div class="toast-progress"></div>
+    </div>
+
+
+    <script>
+        /* ==============================================================
+           I18N — English / Serbian
+           ============================================================== */
+        const translations = {
+            en: {
+                online: 'ONLINE',
+                logout: 'Logout',
+                queueTitle: 'YOUR WORK QUEUE',
+                queueCount: '3 parts',
+                priorityHigh: 'HIGH',
+                priorityNormal: 'NORMAL',
+                priorityLow: 'LOW',
+                drawing: 'Drawing:',
+                qty: 'Qty:',
+                plannedTime: 'Planned time:',
+                startWork: '\u25B6\u2002START WORK',
+                statusPending: 'PENDING',
+                statusCompleted: 'COMPLETED',
+                submittedAgo: 'Submitted 2h ago',
+                confirmTitle: 'Confirm Action',
+                confirmQuestion: 'Start work on',
+                cancel: 'Cancel',
+                confirmStart: 'Start Work',
+                toastText: 'Opening Log Report...'
+            },
+            sr: {
+                online: 'NA MREŽI',
+                logout: 'Odjava',
+                queueTitle: 'VAŠ RED RADA',
+                queueCount: '3 dela',
+                priorityHigh: 'VISOK',
+                priorityNormal: 'NORMALAN',
+                priorityLow: 'NIZAK',
+                drawing: 'Crtež:',
+                qty: 'Kol:',
+                plannedTime: 'Planirano vreme:',
+                startWork: '\u25B6\u2002ZAPOČNI RAD',
+                statusPending: 'NA ČEKANJU',
+                statusCompleted: 'ZAVRŠENO',
+                submittedAgo: 'Predato pre 2h',
+                confirmTitle: 'Potvrda radnje',
+                confirmQuestion: 'Započni rad na',
+                cancel: 'Otkaži',
+                confirmStart: 'Započni rad',
+                toastText: 'Otvaranje izveštaja...'
+            }
+        };
+
+        let currentLang = 'en';
+        let pendingPart = null;
+
+        function setLanguage(lang) {
+            currentLang = lang;
+
+            // Toggle active button
+            document.getElementById('langEN').classList.toggle('active', lang === 'en');
+            document.getElementById('langSR').classList.toggle('active', lang === 'sr');
+
+            // Update all translatable elements
+            const t = translations[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key] !== undefined) {
+                    // Special handling for elements containing child nodes (like the checkmark SVG)
+                    if (el.querySelector('svg')) {
+                        // Only update the text node, not the SVG child
+                        const textNodes = Array.from(el.childNodes).filter(n => n.nodeType === Node.TEXT_NODE);
+                        if (textNodes.length > 0) {
+                            textNodes.forEach(n => n.textContent = '');
+                        }
+                        // Update the span inside if present
+                        const innerSpan = el.querySelector('[data-i18n]');
+                        if (innerSpan) {
+                            innerSpan.textContent = t[innerSpan.getAttribute('data-i18n')];
+                        } else {
+                            el.appendChild(document.createTextNode(t[key]));
+                        }
+                    } else {
+                        el.textContent = t[key];
+                    }
+                }
+            });
+
+            // Update document lang attribute
+            document.documentElement.lang = lang === 'sr' ? 'sr' : 'en';
+        }
+
+        /* ==============================================================
+           DIALOG — Confirm Start Work
+           ============================================================== */
+        function confirmStart(partName) {
+            pendingPart = partName;
+            const overlay = document.getElementById('dialogOverlay');
+            const partEl = document.getElementById('dialogPartName');
+            const t = translations[currentLang];
+            partEl.textContent = t.confirmQuestion + ' ' + partName + '?';
+            overlay.classList.add('visible');
+        }
+
+        function closeDialog(e) {
+            if (e && e.target !== e.currentTarget) return;
+            const overlay = document.getElementById('dialogOverlay');
+            overlay.classList.remove('visible');
+            pendingPart = null;
+        }
+
+        function doStart() {
+            const overlay = document.getElementById('dialogOverlay');
+            overlay.classList.remove('visible');
+            showToast();
+            pendingPart = null;
+        }
+
+        // Close dialog on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeDialog();
+            }
+        });
+
+        /* ==============================================================
+           TOAST — Feedback notification
+           ============================================================== */
+        function showToast() {
+            const toast = document.getElementById('toast');
+            const t = translations[currentLang];
+
+            // Update toast text for current language
+            const textEl = toast.querySelector('[data-i18n="toastText"]');
+            if (textEl) textEl.textContent = t.toastText;
+
+            // Reset progress bar animation
+            const progressBar = toast.querySelector('.toast-progress');
+            progressBar.style.animation = 'none';
+            progressBar.offsetHeight; // force reflow
+            progressBar.style.animation = 'toast-shrink 2.5s linear forwards';
+
+            toast.classList.add('visible');
+
+            setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 2800);
+        }
+
+        /* ==============================================================
+           LOGOUT
+           ============================================================== */
+        function handleLogout() {
+            const msg = currentLang === 'sr'
+                ? 'Da li ste sigurni da želite da se odjavite?'
+                : 'Are you sure you want to log out?';
+            if (confirm(msg)) {
+                // In production, this would redirect to login
+                window.location.reload();
+            }
+        }
+    </script>
+
+</body>
+</html>
